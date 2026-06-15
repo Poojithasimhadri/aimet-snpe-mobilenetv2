@@ -1,0 +1,1517 @@
+~/aimet_demo
+│
+├── adaround.py
+├── bn_fold.py
+├── cle.py
+├── bias_correction.py
+├── quant_sim.py
+├── export_onnx.py
+├── load_model.py
+├── inference.py
+├── inspect_adaround.py
+│
+├── mobilenet_aimet.onnx
+├── mobilenet_aimet.onnx.data
+├── mobilenet.dlc
+│
+├── input.raw
+├── input.txt
+│
+├── output/
+│
+├── v2.47.0.260601/
+├── v2.47.0.260601.zip
+│
+├── compilation_steps.txt
+├── AIMET_SNPE_Document.docx
+├── AIMET Optimization and Deployment.docx
+├── Readme.docx
+│
+└── aiment.env/
+
+
+
+
+
+
+
+
+
+
+
+(base) ubuntu22@simhadri:~$ mkdir aimet_demo
+(base) ubuntu22@simhadri:~$ cd aimet_demo/
+(base) ubuntu22@simhadri:~/aimet_demo$ ls
+(base) ubuntu22@simhadri:~/aimet_demo$ python3.10 -m venv aiment.env
+(base) ubuntu22@simhadri:~/aimet_demo$ source aiment.env/bin/activate
+(aiment.env) (base) ubuntu22@simhadri:~/aimet_demo$ ls
+aiment.env
+(aiment.env) (base) ubuntu22@simhadri:~/aimet_demo$ pip install torch torchvision
+Collecting torch
+  Using cached torch-2.12.0-cp310-cp310-manylinux_2_28_x86_64.whl (532.1 MB)
+Collecting torchvision
+  Using cached torchvision-0.27.0-cp310-cp310-manylinux_2_28_x86_64.whl (7.6 MB)
+Collecting cuda-toolkit[cudart,cufft,cufile,cupti,curand,cusolver,cusparse,nvjitlink,nvrtc,nvtx]==13.0.2
+  Using cached cuda_toolkit-13.0.2-py2.py3-none-any.whl (2.4 kB)
+Collecting nvidia-cublas<=13.1.1.3,>=13.1.0.3
+  Using cached nvidia_cublas-13.1.1.3-py3-none-manylinux_2_27_x86_64.whl (423.1 MB)
+Collecting nvidia-cudnn-cu13==9.20.0.48
+  Using cached nvidia_cudnn_cu13-9.20.0.48-py3-none-manylinux_2_27_x86_64.whl (366.2 MB)
+Collecting nvidia-nvshmem-cu13==3.4.5
+  Using cached nvidia_nvshmem_cu13-3.4.5-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (60.4 MB)
+Collecting networkx>=2.5.1
+  Using cached networkx-3.4.2-py3-none-any.whl (1.7 MB)
+Collecting sympy>=1.13.3
+  Using cached sympy-1.14.0-py3-none-any.whl (6.3 MB)
+Collecting nvidia-cusparselt-cu13==0.8.1
+  Using cached nvidia_cusparselt_cu13-0.8.1-py3-none-manylinux2014_x86_64.whl (170.1 MB)
+Collecting cuda-bindings<14,>=13.0.3
+  Using cached cuda_bindings-13.3.1-cp310-cp310-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl (6.7 MB)
+Collecting jinja2
+  Using cached jinja2-3.1.6-py3-none-any.whl (134 kB)
+Collecting typing-extensions>=4.10.0
+  Using cached typing_extensions-4.15.0-py3-none-any.whl (44 kB)
+Collecting fsspec>=0.8.5
+  Using cached fsspec-2026.4.0-py3-none-any.whl (203 kB)
+Requirement already satisfied: setuptools<82 in ./aiment.env/lib/python3.10/site-packages (from torch) (59.6.0)
+Collecting triton==3.7.0
+  Using cached triton-3.7.0-cp310-cp310-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (201.3 MB)
+Collecting filelock
+  Using cached filelock-3.29.4-py3-none-any.whl (42 kB)
+Collecting nvidia-nccl-cu13==2.29.7
+  Using cached nvidia_nccl_cu13-2.29.7-py3-none-manylinux_2_18_x86_64.whl (206.0 MB)
+Collecting nvidia-cuda-cupti==13.0.85.*
+  Using cached nvidia_cuda_cupti-13.0.85-py3-none-manylinux_2_25_x86_64.whl (10.7 MB)
+Collecting nvidia-cuda-nvrtc==13.0.88.*
+  Using cached nvidia_cuda_nvrtc-13.0.88-py3-none-manylinux2010_x86_64.manylinux_2_12_x86_64.whl (90.2 MB)
+Collecting nvidia-nvtx==13.0.85.*
+  Using cached nvidia_nvtx-13.0.85-py3-none-manylinux1_x86_64.manylinux_2_5_x86_64.whl (148 kB)
+Collecting nvidia-cufile==1.15.1.6.*
+  Using cached nvidia_cufile-1.15.1.6-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (1.2 MB)
+Collecting nvidia-cuda-runtime==13.0.96.*
+  Using cached nvidia_cuda_runtime-13.0.96-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (2.2 MB)
+Collecting nvidia-cusparse==12.6.3.3.*
+  Using cached nvidia_cusparse-12.6.3.3-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (145.9 MB)
+Collecting nvidia-cufft==12.0.0.61.*
+  Using cached nvidia_cufft-12.0.0.61-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (214.1 MB)
+Collecting nvidia-curand==10.4.0.35.*
+  Using cached nvidia_curand-10.4.0.35-py3-none-manylinux_2_27_x86_64.whl (59.5 MB)
+Collecting nvidia-nvjitlink==13.0.88.*
+  Using cached nvidia_nvjitlink-13.0.88-py3-none-manylinux2010_x86_64.manylinux_2_12_x86_64.whl (40.7 MB)
+Collecting nvidia-cusolver==12.0.4.66.*
+  Using cached nvidia_cusolver-12.0.4.66-py3-none-manylinux_2_27_x86_64.whl (200.9 MB)
+Collecting numpy
+  Using cached numpy-2.2.6-cp310-cp310-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (16.8 MB)
+Collecting pillow!=8.3.*,>=5.3.0
+  Using cached pillow-12.2.0-cp310-cp310-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (7.1 MB)
+Collecting cuda-pathfinder>=1.4.2
+  Using cached cuda_pathfinder-1.5.5-py3-none-any.whl (51 kB)
+Collecting mpmath<1.4,>=1.1.0
+  Using cached mpmath-1.3.0-py3-none-any.whl (536 kB)
+Collecting MarkupSafe>=2.0
+  Using cached markupsafe-3.0.3-cp310-cp310-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (20 kB)
+Installing collected packages: nvidia-cusparselt-cu13, mpmath, cuda-toolkit, typing-extensions, triton, sympy, pillow, nvidia-nvtx, nvidia-nvshmem-cu13, nvidia-nvjitlink, nvidia-nccl-cu13, nvidia-curand, nvidia-cufile, nvidia-cuda-runtime, nvidia-cuda-nvrtc, nvidia-cuda-cupti, numpy, networkx, MarkupSafe, fsspec, filelock, cuda-pathfinder, nvidia-cusparse, nvidia-cufft, nvidia-cublas, jinja2, cuda-bindings, nvidia-cusolver, nvidia-cudnn-cu13, torch, torchvision
+ERROR: Could not install packages due to an OSError: [Errno 28] No space left on device
+
+(aiment.env) (base) ubuntu22@simhadri:~/aimet_demo$ pip install torch torchvision
+Collecting torch
+  Using cached torch-2.12.0-cp310-cp310-manylinux_2_28_x86_64.whl (532.1 MB)
+Collecting torchvision
+  Using cached torchvision-0.27.0-cp310-cp310-manylinux_2_28_x86_64.whl (7.6 MB)
+Requirement already satisfied: fsspec>=0.8.5 in ./aiment.env/lib/python3.10/site-packages (from torch) (2026.4.0)
+Requirement already satisfied: nvidia-nvshmem-cu13==3.4.5 in ./aiment.env/lib/python3.10/site-packages (from torch) (3.4.5)
+Requirement already satisfied: nvidia-cublas<=13.1.1.3,>=13.1.0.3 in ./aiment.env/lib/python3.10/site-packages (from torch) (13.1.1.3)
+Requirement already satisfied: sympy>=1.13.3 in ./aiment.env/lib/python3.10/site-packages (from torch) (1.14.0)
+Requirement already satisfied: triton==3.7.0 in ./aiment.env/lib/python3.10/site-packages (from torch) (3.7.0)
+Requirement already satisfied: filelock in ./aiment.env/lib/python3.10/site-packages (from torch) (3.29.4)
+Requirement already satisfied: nvidia-nccl-cu13==2.29.7 in ./aiment.env/lib/python3.10/site-packages (from torch) (2.29.7)
+Requirement already satisfied: typing-extensions>=4.10.0 in ./aiment.env/lib/python3.10/site-packages (from torch) (4.15.0)
+Requirement already satisfied: networkx>=2.5.1 in ./aiment.env/lib/python3.10/site-packages (from torch) (3.4.2)
+Requirement already satisfied: setuptools<82 in ./aiment.env/lib/python3.10/site-packages (from torch) (59.6.0)
+Requirement already satisfied: nvidia-cudnn-cu13==9.20.0.48 in ./aiment.env/lib/python3.10/site-packages (from torch) (9.20.0.48)
+Requirement already satisfied: cuda-toolkit[cudart,cufft,cufile,cupti,curand,cusolver,cusparse,nvjitlink,nvrtc,nvtx]==13.0.2 in ./aiment.env/lib/python3.10/site-packages (from torch) (13.0.2)
+Requirement already satisfied: cuda-bindings<14,>=13.0.3 in ./aiment.env/lib/python3.10/site-packages (from torch) (13.3.1)
+Requirement already satisfied: nvidia-cusparselt-cu13==0.8.1 in ./aiment.env/lib/python3.10/site-packages (from torch) (0.8.1)
+Requirement already satisfied: jinja2 in ./aiment.env/lib/python3.10/site-packages (from torch) (3.1.6)
+Requirement already satisfied: nvidia-nvjitlink==13.0.88.* in ./aiment.env/lib/python3.10/site-packages (from cuda-toolkit[cudart,cufft,cufile,cupti,curand,cusolver,cusparse,nvjitlink,nvrtc,nvtx]==13.0.2->torch) (13.0.88)
+Requirement already satisfied: nvidia-cuda-nvrtc==13.0.88.* in ./aiment.env/lib/python3.10/site-packages (from cuda-toolkit[cudart,cufft,cufile,cupti,curand,cusolver,cusparse,nvjitlink,nvrtc,nvtx]==13.0.2->torch) (13.0.88)
+Requirement already satisfied: nvidia-curand==10.4.0.35.* in ./aiment.env/lib/python3.10/site-packages (from cuda-toolkit[cudart,cufft,cufile,cupti,curand,cusolver,cusparse,nvjitlink,nvrtc,nvtx]==13.0.2->torch) (10.4.0.35)
+Requirement already satisfied: nvidia-cuda-cupti==13.0.85.* in ./aiment.env/lib/python3.10/site-packages (from cuda-toolkit[cudart,cufft,cufile,cupti,curand,cusolver,cusparse,nvjitlink,nvrtc,nvtx]==13.0.2->torch) (13.0.85)
+Requirement already satisfied: nvidia-cuda-runtime==13.0.96.* in ./aiment.env/lib/python3.10/site-packages (from cuda-toolkit[cudart,cufft,cufile,cupti,curand,cusolver,cusparse,nvjitlink,nvrtc,nvtx]==13.0.2->torch) (13.0.96)
+Requirement already satisfied: nvidia-cusolver==12.0.4.66.* in ./aiment.env/lib/python3.10/site-packages (from cuda-toolkit[cudart,cufft,cufile,cupti,curand,cusolver,cusparse,nvjitlink,nvrtc,nvtx]==13.0.2->torch) (12.0.4.66)
+Requirement already satisfied: nvidia-cusparse==12.6.3.3.* in ./aiment.env/lib/python3.10/site-packages (from cuda-toolkit[cudart,cufft,cufile,cupti,curand,cusolver,cusparse,nvjitlink,nvrtc,nvtx]==13.0.2->torch) (12.6.3.3)
+Requirement already satisfied: nvidia-nvtx==13.0.85.* in ./aiment.env/lib/python3.10/site-packages (from cuda-toolkit[cudart,cufft,cufile,cupti,curand,cusolver,cusparse,nvjitlink,nvrtc,nvtx]==13.0.2->torch) (13.0.85)
+Requirement already satisfied: nvidia-cufft==12.0.0.61.* in ./aiment.env/lib/python3.10/site-packages (from cuda-toolkit[cudart,cufft,cufile,cupti,curand,cusolver,cusparse,nvjitlink,nvrtc,nvtx]==13.0.2->torch) (12.0.0.61)
+Requirement already satisfied: nvidia-cufile==1.15.1.6.* in ./aiment.env/lib/python3.10/site-packages (from cuda-toolkit[cudart,cufft,cufile,cupti,curand,cusolver,cusparse,nvjitlink,nvrtc,nvtx]==13.0.2->torch) (1.15.1.6)
+Requirement already satisfied: pillow!=8.3.*,>=5.3.0 in ./aiment.env/lib/python3.10/site-packages (from torchvision) (12.2.0)
+Requirement already satisfied: numpy in ./aiment.env/lib/python3.10/site-packages (from torchvision) (2.2.6)
+Requirement already satisfied: cuda-pathfinder>=1.4.2 in ./aiment.env/lib/python3.10/site-packages (from cuda-bindings<14,>=13.0.3->torch) (1.5.5)
+Requirement already satisfied: mpmath<1.4,>=1.1.0 in ./aiment.env/lib/python3.10/site-packages (from sympy>=1.13.3->torch) (1.3.0)
+Requirement already satisfied: MarkupSafe>=2.0 in ./aiment.env/lib/python3.10/site-packages (from jinja2->torch) (3.0.3)
+Installing collected packages: torch, torchvision
+Successfully installed torch-2.12.0 torchvision-0.27.0
+(aiment.env) (base) ubuntu22@simhadri:~/aimet_demo$ python -c "import torch; print(torch.__version__)"
+2.12.0+cu130
+(aiment.env) (base) ubuntu22@simhadri:~/aimet_demo$ pip install aimet-torch
+Collecting aimet-torch
+  Downloading aimet_torch-2.32.1-py310-none-any.whl (775 kB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 775.3/775.3 KB 3.4 MB/s eta 0:00:00
+Collecting onnx
+  Downloading onnx-1.21.0-cp310-cp310-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (17.6 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 17.6/17.6 MB 3.8 MB/s eta 0:00:00
+Requirement already satisfied: networkx in ./aiment.env/lib/python3.10/site-packages (from aimet-torch) (3.4.2)
+Collecting bokeh<=3.6.3,>=3.3.0
+  Downloading bokeh-3.6.3-py3-none-any.whl (6.9 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 6.9/6.9 MB 3.9 MB/s eta 0:00:00
+Collecting psutil
+  Downloading psutil-7.2.2-cp36-abi3-manylinux2010_x86_64.manylinux_2_12_x86_64.manylinux_2_28_x86_64.whl (155 kB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 155.6/155.6 KB 549.3 kB/s eta 0:00:00
+Requirement already satisfied: torch in ./aiment.env/lib/python3.10/site-packages (from aimet-torch) (2.12.0)
+Collecting matplotlib>=3
+  Downloading matplotlib-3.10.9-cp310-cp310-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (8.8 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 8.8/8.8 MB 4.0 MB/s eta 0:00:00
+Collecting PyYAML
+  Downloading pyyaml-6.0.3-cp310-cp310-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (770 kB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 770.3/770.3 KB 2.4 MB/s eta 0:00:00
+Requirement already satisfied: Jinja2>=3.0.3 in ./aiment.env/lib/python3.10/site-packages (from aimet-torch) (3.1.6)
+Collecting scipy
+  Using cached scipy-1.15.3-cp310-cp310-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (37.7 MB)
+Collecting tensorboard
+  Downloading tensorboard-2.20.0-py3-none-any.whl (5.5 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 5.5/5.5 MB 5.8 MB/s eta 0:00:00
+Collecting pandas
+  Downloading pandas-2.3.3-cp310-cp310-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl (12.8 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 12.8/12.8 MB 4.0 MB/s eta 0:00:00
+Requirement already satisfied: torchvision in ./aiment.env/lib/python3.10/site-packages (from aimet-torch) (0.27.0)
+Collecting safetensors
+  Downloading safetensors-0.8.0-cp310-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (516 kB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 516.0/516.0 KB 3.3 MB/s eta 0:00:00
+Requirement already satisfied: numpy in ./aiment.env/lib/python3.10/site-packages (from aimet-torch) (2.2.6)
+Collecting tqdm
+  Downloading tqdm-4.68.2-py3-none-any.whl (78 kB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 78.6/78.6 KB 767.0 kB/s eta 0:00:00
+Collecting holoviews
+  Downloading holoviews-1.22.1-py3-none-any.whl (5.9 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 5.9/5.9 MB 2.9 MB/s eta 0:00:00
+Collecting osqp
+  Downloading osqp-1.1.3-cp310-cp310-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl (350 kB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 350.0/350.0 KB 2.9 MB/s eta 0:00:00
+Collecting pybind11
+  Downloading pybind11-3.0.4-py3-none-any.whl (314 kB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 314.2/314.2 KB 2.8 MB/s eta 0:00:00
+Collecting scikit-learn
+  Downloading scikit_learn-1.7.2-cp310-cp310-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (9.7 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 9.7/9.7 MB 4.8 MB/s eta 0:00:00
+Collecting hvplot>=0.10.0
+  Downloading hvplot-0.12.2-py3-none-any.whl (180 kB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 180.6/180.6 KB 938.5 kB/s eta 0:00:00
+Collecting jsonschema
+  Downloading jsonschema-4.26.0-py3-none-any.whl (90 kB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 90.6/90.6 KB 594.9 kB/s eta 0:00:00
+Collecting onnxscript>=0.2.0
+  Downloading onnxscript-0.7.0-py3-none-any.whl (714 kB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 714.8/714.8 KB 1.8 MB/s eta 0:00:00
+Collecting cvxpy
+  Downloading cvxpy-1.7.5-cp310-cp310-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl (1.2 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.2/1.2 MB 2.9 MB/s eta 0:00:00
+Collecting tornado>=6.2
+  Downloading tornado-6.5.7-cp39-abi3-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl (449 kB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 449.8/449.8 KB 2.3 MB/s eta 0:00:00
+Collecting packaging>=16.8
+  Using cached packaging-26.2-py3-none-any.whl (100 kB)
+Collecting xyzservices>=2021.09.1
+  Downloading xyzservices-2026.3.0-py3-none-any.whl (94 kB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 94.1/94.1 KB 902.3 kB/s eta 0:00:00
+Requirement already satisfied: pillow>=7.1.0 in ./aiment.env/lib/python3.10/site-packages (from bokeh<=3.6.3,>=3.3.0->aimet-torch) (12.2.0)
+Collecting contourpy>=1.2
+  Downloading contourpy-1.3.2-cp310-cp310-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (325 kB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 325.0/325.0 KB 2.4 MB/s eta 0:00:00
+Collecting param<3.0,>=1.12.0
+  Downloading param-2.4.1-py3-none-any.whl (151 kB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 151.9/151.9 KB 1.2 MB/s eta 0:00:00
+Collecting panel>=1.0
+  Downloading panel-1.9.3-py3-none-any.whl (30.3 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 30.3/30.3 MB 3.9 MB/s eta 0:00:00
+Collecting colorcet>=2
+  Downloading colorcet-3.2.1-py3-none-any.whl (262 kB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 262.3/262.3 KB 1.8 MB/s eta 0:00:00
+Collecting pyviz-comms>=2.1
+  Downloading pyviz_comms-3.0.6-py3-none-any.whl (84 kB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 84.3/84.3 KB 809.2 kB/s eta 0:00:00
+Collecting python-dateutil>=2.8.2
+  Using cached python_dateutil-2.9.0.post0-py2.py3-none-any.whl (229 kB)
+Collecting narwhals>=2
+  Downloading narwhals-2.22.1-py3-none-any.whl (454 kB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 454.8/454.8 KB 2.6 MB/s eta 0:00:00
+Requirement already satisfied: MarkupSafe>=2.0 in ./aiment.env/lib/python3.10/site-packages (from Jinja2>=3.0.3->aimet-torch) (3.0.3)
+Collecting pyparsing>=3
+  Downloading pyparsing-3.3.2-py3-none-any.whl (122 kB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 122.8/122.8 KB 517.0 kB/s eta 0:00:00
+Collecting cycler>=0.10
+  Downloading cycler-0.12.1-py3-none-any.whl (8.3 kB)
+Collecting kiwisolver>=1.3.1
+  Downloading kiwisolver-1.5.0-cp310-cp310-manylinux_2_12_x86_64.manylinux2010_x86_64.whl (1.6 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.6/1.6 MB 3.9 MB/s eta 0:00:00
+Collecting fonttools>=4.22.0
+  Downloading fonttools-4.63.0-cp310-cp310-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (4.9 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 4.9/4.9 MB 6.0 MB/s eta 0:00:00
+Collecting ml_dtypes
+  Downloading ml_dtypes-0.5.4-cp310-cp310-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (5.0 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 5.0/5.0 MB 5.9 MB/s eta 0:00:00
+Collecting onnx_ir<2,>=0.1.16
+  Downloading onnx_ir-0.2.1-py3-none-any.whl (166 kB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 166.8/166.8 KB 1.0 MB/s eta 0:00:00
+Requirement already satisfied: typing_extensions>=4.10 in ./aiment.env/lib/python3.10/site-packages (from onnxscript>=0.2.0->aimet-torch) (4.15.0)
+Collecting protobuf>=4.25.1
+  Downloading protobuf-7.35.1-cp310-abi3-manylinux2014_x86_64.whl (327 kB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 327.1/327.1 KB 2.0 MB/s eta 0:00:00
+Collecting pytz>=2020.1
+  Downloading pytz-2026.2-py2.py3-none-any.whl (510 kB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 510.1/510.1 KB 3.5 MB/s eta 0:00:00
+Collecting tzdata>=2022.7
+  Downloading tzdata-2026.2-py2.py3-none-any.whl (349 kB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 349.3/349.3 KB 2.2 MB/s eta 0:00:00
+Collecting clarabel>=0.5.0
+  Downloading clarabel-0.11.1-cp39-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (1.2 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.2/1.2 MB 3.9 MB/s eta 0:00:00
+Collecting scs>=3.2.4.post1
+  Downloading scs-3.2.11-cp310-cp310-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (12.1 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 12.1/12.1 MB 3.3 MB/s eta 0:00:00
+Collecting joblib
+  Downloading joblib-1.5.3-py3-none-any.whl (309 kB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 309.1/309.1 KB 1.7 MB/s eta 0:00:00
+Requirement already satisfied: setuptools in ./aiment.env/lib/python3.10/site-packages (from osqp->aimet-torch) (59.6.0)
+Collecting referencing>=0.28.4
+  Downloading referencing-0.37.0-py3-none-any.whl (26 kB)
+Collecting rpds-py>=0.25.0
+  Downloading rpds_py-0.30.0-cp310-cp310-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (390 kB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 390.5/390.5 KB 2.3 MB/s eta 0:00:00
+Collecting attrs>=22.2.0
+  Downloading attrs-26.1.0-py3-none-any.whl (67 kB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 67.5/67.5 KB 549.4 kB/s eta 0:00:00
+Collecting jsonschema-specifications>=2023.03.6
+  Downloading jsonschema_specifications-2025.9.1-py3-none-any.whl (18 kB)
+Collecting threadpoolctl>=3.1.0
+  Downloading threadpoolctl-3.6.0-py3-none-any.whl (18 kB)
+Collecting tensorboard-data-server<0.8.0,>=0.7.0
+  Downloading tensorboard_data_server-0.7.2-py3-none-manylinux_2_31_x86_64.whl (6.6 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 6.6/6.6 MB 5.0 MB/s eta 0:00:00
+Collecting werkzeug>=1.0.1
+  Downloading werkzeug-3.1.8-py3-none-any.whl (226 kB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 226.5/226.5 KB 1.4 MB/s eta 0:00:00
+Collecting grpcio>=1.48.2
+  Downloading grpcio-1.81.1-cp310-cp310-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (6.8 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 6.8/6.8 MB 4.9 MB/s eta 0:00:00
+Collecting absl-py>=0.4
+  Downloading absl_py-2.4.0-py3-none-any.whl (135 kB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 135.8/135.8 KB 766.4 kB/s eta 0:00:00
+Collecting markdown>=2.6.8
+  Downloading markdown-3.10.2-py3-none-any.whl (108 kB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 108.2/108.2 KB 722.2 kB/s eta 0:00:00
+Requirement already satisfied: nvidia-nvshmem-cu13==3.4.5 in ./aiment.env/lib/python3.10/site-packages (from torch->aimet-torch) (3.4.5)
+Requirement already satisfied: nvidia-cudnn-cu13==9.20.0.48 in ./aiment.env/lib/python3.10/site-packages (from torch->aimet-torch) (9.20.0.48)
+Requirement already satisfied: nvidia-nccl-cu13==2.29.7 in ./aiment.env/lib/python3.10/site-packages (from torch->aimet-torch) (2.29.7)
+Requirement already satisfied: cuda-bindings<14,>=13.0.3 in ./aiment.env/lib/python3.10/site-packages (from torch->aimet-torch) (13.3.1)
+Requirement already satisfied: nvidia-cusparselt-cu13==0.8.1 in ./aiment.env/lib/python3.10/site-packages (from torch->aimet-torch) (0.8.1)
+Requirement already satisfied: fsspec>=0.8.5 in ./aiment.env/lib/python3.10/site-packages (from torch->aimet-torch) (2026.4.0)
+Requirement already satisfied: triton==3.7.0 in ./aiment.env/lib/python3.10/site-packages (from torch->aimet-torch) (3.7.0)
+Requirement already satisfied: filelock in ./aiment.env/lib/python3.10/site-packages (from torch->aimet-torch) (3.29.4)
+Requirement already satisfied: nvidia-cublas<=13.1.1.3,>=13.1.0.3 in ./aiment.env/lib/python3.10/site-packages (from torch->aimet-torch) (13.1.1.3)
+Requirement already satisfied: sympy>=1.13.3 in ./aiment.env/lib/python3.10/site-packages (from torch->aimet-torch) (1.14.0)
+Requirement already satisfied: cuda-toolkit[cudart,cufft,cufile,cupti,curand,cusolver,cusparse,nvjitlink,nvrtc,nvtx]==13.0.2 in ./aiment.env/lib/python3.10/site-packages (from torch->aimet-torch) (13.0.2)
+Requirement already satisfied: nvidia-cusolver==12.0.4.66.* in ./aiment.env/lib/python3.10/site-packages (from cuda-toolkit[cudart,cufft,cufile,cupti,curand,cusolver,cusparse,nvjitlink,nvrtc,nvtx]==13.0.2->torch->aimet-torch) (12.0.4.66)
+Requirement already satisfied: nvidia-cuda-cupti==13.0.85.* in ./aiment.env/lib/python3.10/site-packages (from cuda-toolkit[cudart,cufft,cufile,cupti,curand,cusolver,cusparse,nvjitlink,nvrtc,nvtx]==13.0.2->torch->aimet-torch) (13.0.85)
+Requirement already satisfied: nvidia-cufft==12.0.0.61.* in ./aiment.env/lib/python3.10/site-packages (from cuda-toolkit[cudart,cufft,cufile,cupti,curand,cusolver,cusparse,nvjitlink,nvrtc,nvtx]==13.0.2->torch->aimet-torch) (12.0.0.61)
+Requirement already satisfied: nvidia-cusparse==12.6.3.3.* in ./aiment.env/lib/python3.10/site-packages (from cuda-toolkit[cudart,cufft,cufile,cupti,curand,cusolver,cusparse,nvjitlink,nvrtc,nvtx]==13.0.2->torch->aimet-torch) (12.6.3.3)
+Requirement already satisfied: nvidia-nvtx==13.0.85.* in ./aiment.env/lib/python3.10/site-packages (from cuda-toolkit[cudart,cufft,cufile,cupti,curand,cusolver,cusparse,nvjitlink,nvrtc,nvtx]==13.0.2->torch->aimet-torch) (13.0.85)
+Requirement already satisfied: nvidia-cufile==1.15.1.6.* in ./aiment.env/lib/python3.10/site-packages (from cuda-toolkit[cudart,cufft,cufile,cupti,curand,cusolver,cusparse,nvjitlink,nvrtc,nvtx]==13.0.2->torch->aimet-torch) (1.15.1.6)
+Requirement already satisfied: nvidia-cuda-runtime==13.0.96.* in ./aiment.env/lib/python3.10/site-packages (from cuda-toolkit[cudart,cufft,cufile,cupti,curand,cusolver,cusparse,nvjitlink,nvrtc,nvtx]==13.0.2->torch->aimet-torch) (13.0.96)
+Requirement already satisfied: nvidia-cuda-nvrtc==13.0.88.* in ./aiment.env/lib/python3.10/site-packages (from cuda-toolkit[cudart,cufft,cufile,cupti,curand,cusolver,cusparse,nvjitlink,nvrtc,nvtx]==13.0.2->torch->aimet-torch) (13.0.88)
+Requirement already satisfied: nvidia-curand==10.4.0.35.* in ./aiment.env/lib/python3.10/site-packages (from cuda-toolkit[cudart,cufft,cufile,cupti,curand,cusolver,cusparse,nvjitlink,nvrtc,nvtx]==13.0.2->torch->aimet-torch) (10.4.0.35)
+Requirement already satisfied: nvidia-nvjitlink==13.0.88.* in ./aiment.env/lib/python3.10/site-packages (from cuda-toolkit[cudart,cufft,cufile,cupti,curand,cusolver,cusparse,nvjitlink,nvrtc,nvtx]==13.0.2->torch->aimet-torch) (13.0.88)
+Collecting cffi
+  Downloading cffi-2.0.0-cp310-cp310-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (216 kB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 216.5/216.5 KB 1.1 MB/s eta 0:00:00
+Requirement already satisfied: cuda-pathfinder>=1.4.2 in ./aiment.env/lib/python3.10/site-packages (from cuda-bindings<14,>=13.0.3->torch->aimet-torch) (1.5.5)
+Collecting panel-material-ui>=0.10.0
+  Downloading panel_material_ui-0.12.0-py3-none-any.whl (1.7 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.7/1.7 MB 3.2 MB/s eta 0:00:00
+Collecting mdit-py-plugins
+  Downloading mdit_py_plugins-0.6.1-py3-none-any.whl (66 kB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 66.7/66.7 KB 486.8 kB/s eta 0:00:00
+Collecting linkify-it-py
+  Downloading linkify_it_py-2.1.0-py3-none-any.whl (19 kB)
+Collecting nh3
+  Downloading nh3-0.3.5-cp38-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (806 kB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 807.0/807.0 KB 2.1 MB/s eta 0:00:00
+Collecting panel>=1.0
+  Downloading panel-1.9.2-py3-none-any.whl (30.3 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 30.3/30.3 MB 3.9 MB/s eta 0:00:00
+  Downloading panel-1.9.1-py3-none-any.whl (30.3 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 30.3/30.3 MB 3.8 MB/s eta 0:00:00
+  Downloading panel-1.9.0-py3-none-any.whl (30.3 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 30.3/30.3 MB 3.9 MB/s eta 0:00:00
+  Downloading panel-1.8.10-py3-none-any.whl (30.3 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 30.3/30.3 MB 2.8 MB/s eta 0:00:00
+Collecting bleach
+  Downloading bleach-6.4.0-py3-none-any.whl (165 kB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 165.1/165.1 KB 1.2 MB/s eta 0:00:00
+Collecting markdown-it-py
+  Using cached markdown_it_py-4.2.0-py3-none-any.whl (91 kB)
+Collecting panel>=1.0
+  Downloading panel-1.8.9-py3-none-any.whl (30.2 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 30.2/30.2 MB 2.2 MB/s eta 0:00:00
+  Downloading panel-1.8.8-py3-none-any.whl (30.2 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 30.2/30.2 MB 4.2 MB/s eta 0:00:00
+  Downloading panel-1.8.7-py3-none-any.whl (30.2 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 30.2/30.2 MB 3.3 MB/s eta 0:00:00
+  Downloading panel-1.8.6-py3-none-any.whl (30.2 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 30.2/30.2 MB 1.7 MB/s eta 0:00:00
+  Downloading panel-1.8.5-py3-none-any.whl (30.2 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 30.2/30.2 MB 2.4 MB/s eta 0:00:00
+  Downloading panel-1.8.4-py3-none-any.whl (30.2 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 30.2/30.2 MB 2.3 MB/s eta 0:00:00
+  Downloading panel-1.8.3-py3-none-any.whl (30.2 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 30.2/30.2 MB 2.2 MB/s eta 0:00:00
+  Downloading panel-1.8.2-py3-none-any.whl (30.1 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 30.1/30.1 MB 3.1 MB/s eta 0:00:00
+  Downloading panel-1.8.1-py3-none-any.whl (30.1 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 30.1/30.1 MB 4.3 MB/s eta 0:00:00
+  Downloading panel-1.8.0-py3-none-any.whl (30.1 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 30.1/30.1 MB 2.7 MB/s eta 0:00:00
+  Downloading panel-1.7.5-py3-none-any.whl (29.5 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 29.5/29.5 MB 3.7 MB/s eta 0:00:00
+Collecting requests
+  Downloading requests-2.34.2-py3-none-any.whl (73 kB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 73.1/73.1 KB 524.3 kB/s eta 0:00:00
+Collecting six>=1.5
+  Downloading six-1.17.0-py2.py3-none-any.whl (11 kB)
+Requirement already satisfied: mpmath<1.4,>=1.1.0 in ./aiment.env/lib/python3.10/site-packages (from sympy>=1.13.3->torch->aimet-torch) (1.3.0)
+Collecting webencodings
+  Downloading webencodings-0.5.1-py2.py3-none-any.whl (11 kB)
+Collecting pycparser
+  Downloading pycparser-3.0-py3-none-any.whl (48 kB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 48.2/48.2 KB 732.8 kB/s eta 0:00:00
+Collecting uc-micro-py
+  Downloading uc_micro_py-2.0.0-py3-none-any.whl (6.4 kB)
+Collecting mdurl~=0.1
+  Using cached mdurl-0.1.2-py3-none-any.whl (10.0 kB)
+Collecting urllib3<3,>=1.26
+  Downloading urllib3-2.7.0-py3-none-any.whl (131 kB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 131.1/131.1 KB 802.5 kB/s eta 0:00:00
+Collecting certifi>=2023.5.7
+  Using cached certifi-2026.5.20-py3-none-any.whl (134 kB)
+Collecting idna<4,>=2.5
+  Downloading idna-3.18-py3-none-any.whl (65 kB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 65.5/65.5 KB 405.5 kB/s eta 0:00:00
+Collecting charset_normalizer<4,>=2
+  Downloading charset_normalizer-3.4.7-cp310-cp310-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (216 kB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 216.9/216.9 KB 1.3 MB/s eta 0:00:00
+Installing collected packages: webencodings, pytz, xyzservices, werkzeug, urllib3, uc-micro-py, tzdata, tqdm, tornado, threadpoolctl, tensorboard-data-server, six, scipy, safetensors, rpds-py, PyYAML, pyparsing, pycparser, pybind11, psutil, protobuf, param, packaging, narwhals, ml_dtypes, mdurl, markdown, kiwisolver, joblib, idna, grpcio, fonttools, cycler, contourpy, colorcet, charset_normalizer, certifi, bleach, attrs, absl-py, tensorboard, scs, scikit-learn, requests, referencing, pyviz-comms, python-dateutil, osqp, onnx, markdown-it-py, linkify-it-py, cffi, pandas, onnx_ir, mdit-py-plugins, matplotlib, jsonschema-specifications, clarabel, onnxscript, jsonschema, cvxpy, bokeh, panel, holoviews, hvplot, aimet-torch
+Successfully installed PyYAML-6.0.3 absl-py-2.4.0 aimet-torch-2.32.1 attrs-26.1.0 bleach-6.4.0 bokeh-3.6.3 certifi-2026.5.20 cffi-2.0.0 charset_normalizer-3.4.7 clarabel-0.11.1 colorcet-3.2.1 contourpy-1.3.2 cvxpy-1.7.5 cycler-0.12.1 fonttools-4.63.0 grpcio-1.81.1 holoviews-1.22.1 hvplot-0.12.2 idna-3.18 joblib-1.5.3 jsonschema-4.26.0 jsonschema-specifications-2025.9.1 kiwisolver-1.5.0 linkify-it-py-2.1.0 markdown-3.10.2 markdown-it-py-4.2.0 matplotlib-3.10.9 mdit-py-plugins-0.6.1 mdurl-0.1.2 ml_dtypes-0.5.4 narwhals-2.22.1 onnx-1.21.0 onnx_ir-0.2.1 onnxscript-0.7.0 osqp-1.1.3 packaging-26.2 pandas-2.3.3 panel-1.7.5 param-2.4.1 protobuf-7.35.1 psutil-7.2.2 pybind11-3.0.4 pycparser-3.0 pyparsing-3.3.2 python-dateutil-2.9.0.post0 pytz-2026.2 pyviz-comms-3.0.6 referencing-0.37.0 requests-2.34.2 rpds-py-0.30.0 safetensors-0.8.0 scikit-learn-1.7.2 scipy-1.15.3 scs-3.2.11 six-1.17.0 tensorboard-2.20.0 tensorboard-data-server-0.7.2 threadpoolctl-3.6.0 tornado-6.5.7 tqdm-4.68.2 tzdata-2026.2 uc-micro-py-2.0.0 urllib3-2.7.0 webencodings-0.5.1 werkzeug-3.1.8 xyzservices-2026.3.0
+(aiment.env) (base) ubuntu22@simhadri:~/aimet_demo$ python -c "from aimet_torch.quantsim import QuantizationSimModel; print('AIMET OK')"
+AIMET OK
+(aiment.env) (base) ubuntu22@simhadri:~/aimet_demo$ nano load_model.py
+(aiment.env) (base) ubuntu22@simhadri:~/aimet_demo$ python load_model.py
+Model loaded successfully
+(aiment.env) (base) ubuntu22@simhadri:~/aimet_demo$ nano inference.py
+(aiment.env) (base) ubuntu22@simhadri:~/aimet_demo$ python inference.py
+Output Shape: torch.Size([1, 1000])
+(aiment.env) (base) ubuntu22@simhadri:~/aimet_demo$ nano quant_sim.py
+(aiment.env) (base) ubuntu22@simhadri:~/aimet_demo$ python quant_sim.py
+/home/ubuntu22/aimet_demo/quant_sim.py:14: DeprecationWarning: The default value of 'quant_scheme' has changed from 'QuantScheme.post_training_tf_enhanced' to 'QuantScheme.min_max' since aimet-torch==2.0.0. If you wish to maintain the legacy default behavior, please explicitly pass 'quant_scheme=QuantScheme.post_training_tf_enhanced'
+  sim = QuantizationSimModel(
+2026-06-14 01:49:35,909 - Quant - INFO - Selecting DefaultOpInstanceConfigGenerator to compute the specialized config. hw_version:None
+Quantization Simulation Created
+(aiment.env) (base) ubuntu22@simhadri:~/aimet_demo$ nano quant_sim.py
+(aiment.env) (base) ubuntu22@simhadri:~/aimet_demo$ python quant_sim.py
+/home/ubuntu22/aimet_demo/quant_sim.py:11: DeprecationWarning: The default value of 'quant_scheme' has changed from 'QuantScheme.post_training_tf_enhanced' to 'QuantScheme.min_max' since aimet-torch==2.0.0. If you wish to maintain the legacy default behavior, please explicitly pass 'quant_scheme=QuantScheme.post_training_tf_enhanced'
+  sim = QuantizationSimModel(
+2026-06-14 01:50:33,929 - Quant - INFO - Selecting DefaultOpInstanceConfigGenerator to compute the specialized config. hw_version:None
+Encodings Computed
+(aiment.env) (base) ubuntu22@simhadri:~/aimet_demo$ rm quant_sim.py
+(aiment.env) (base) ubuntu22@simhadri:~/aimet_demo$ nano quant_sim.py
+(aiment.env) (base) ubuntu22@simhadri:~/aimet_demo$ python quant_sim.py
+Loading MobileNetV2...
+
+Running FP32 Inference...
+FP32 Output Shape: torch.Size([1, 1000])
+
+Creating Quantization Simulation...
+/home/ubuntu22/aimet_demo/quant_sim.py:33: DeprecationWarning: The default value of 'quant_scheme' has changed from 'QuantScheme.post_training_tf_enhanced' to 'QuantScheme.min_max' since aimet-torch==2.0.0. If you wish to maintain the legacy default behavior, please explicitly pass 'quant_scheme=QuantScheme.post_training_tf_enhanced'
+  sim = QuantizationSimModel(
+2026-06-14 01:52:19,495 - Quant - INFO - Selecting DefaultOpInstanceConfigGenerator to compute the specialized config. hw_version:None
+Quantization Simulation Created
+
+Computing Encodings...
+Encodings Computed
+
+Running Quantized Simulation...
+Quantized Output Shape: torch.Size([1, 1000])
+
+Exporting Quantized Model...
+/home/ubuntu22/aimet_demo/quant_sim.py:72: DeprecationWarning: QuantizationSimModel.export is deprecated. Use sim.onnx.export() or aimet_torch.onnx.export() instead. For more information, see"
+  - https://qualcomm.github.io/aimet-pages/releases/latest/apiref/torch/quantsim.html#aimet_torch.QuantizationSimModel.onnx"
+  - https://qualcomm.github.io/aimet-pages/releases/latest/apiref/torch/onnx.html#aimet_torch.onnx.export
+  sim.export(
+Traceback (most recent call last):
+  File "/home/ubuntu22/aimet_demo/quant_sim.py", line 72, in <module>
+    sim.export(
+  File "/home/ubuntu22/aimet_demo/aiment.env/lib/python3.10/site-packages/aimet_torch/common/utils.py", line 88, in fn_wrapper
+    return _callable(*args, **kwargs)
+  File "/home/ubuntu22/aimet_demo/aiment.env/lib/python3.10/site-packages/aimet_torch/quantsim/quantsim.py", line 549, in export
+    return super().export(
+  File "/home/ubuntu22/aimet_demo/aiment.env/lib/python3.10/site-packages/torch/utils/_contextlib.py", line 124, in decorate_context
+    return func(*args, **kwargs)
+  File "/home/ubuntu22/aimet_demo/aiment.env/lib/python3.10/site-packages/aimet_torch/_base/quantsim.py", line 906, in export
+    torch.save(model_to_export, model_path)
+  File "/home/ubuntu22/aimet_demo/aiment.env/lib/python3.10/site-packages/torch/serialization.py", line 1003, in save
+    with _open_zipfile_writer(f) as opened_zipfile:
+  File "/home/ubuntu22/aimet_demo/aiment.env/lib/python3.10/site-packages/torch/serialization.py", line 865, in _open_zipfile_writer
+    return container(name_or_buffer)  # type: ignore[arg-type]
+  File "/home/ubuntu22/aimet_demo/aiment.env/lib/python3.10/site-packages/torch/serialization.py", line 829, in __init__
+    torch._C.PyTorchFileWriter(
+RuntimeError: Parent directory ./output does not exist.
+(aiment.env) (base) ubuntu22@simhadri:~/aimet_demo$ mkdir output
+(aiment.env) (base) ubuntu22@simhadri:~/aimet_demo$ ls
+aiment.env  inference.py  load_model.py  output  quant_sim.py
+(aiment.env) (base) ubuntu22@simhadri:~/aimet_demo$ python quant_sim.py
+Loading MobileNetV2...
+
+Running FP32 Inference...
+FP32 Output Shape: torch.Size([1, 1000])
+
+Creating Quantization Simulation...
+/home/ubuntu22/aimet_demo/quant_sim.py:33: DeprecationWarning: The default value of 'quant_scheme' has changed from 'QuantScheme.post_training_tf_enhanced' to 'QuantScheme.min_max' since aimet-torch==2.0.0. If you wish to maintain the legacy default behavior, please explicitly pass 'quant_scheme=QuantScheme.post_training_tf_enhanced'
+  sim = QuantizationSimModel(
+2026-06-14 01:53:09,607 - Quant - INFO - Selecting DefaultOpInstanceConfigGenerator to compute the specialized config. hw_version:None
+Quantization Simulation Created
+
+Computing Encodings...
+Encodings Computed
+
+Running Quantized Simulation...
+Quantized Output Shape: torch.Size([1, 1000])
+
+Exporting Quantized Model...
+/home/ubuntu22/aimet_demo/quant_sim.py:72: DeprecationWarning: QuantizationSimModel.export is deprecated. Use sim.onnx.export() or aimet_torch.onnx.export() instead. For more information, see"
+  - https://qualcomm.github.io/aimet-pages/releases/latest/apiref/torch/quantsim.html#aimet_torch.QuantizationSimModel.onnx"
+  - https://qualcomm.github.io/aimet-pages/releases/latest/apiref/torch/onnx.html#aimet_torch.onnx.export
+  sim.export(
+2026-06-14 01:53:11,270 - Utils - INFO - successfully created onnx model with 140/222 node names updated
+2026-06-14 01:53:11,402 - Quant - INFO - Layers excluded from quantization: []
+2026-06-14 01:53:11,433 - Quant - WARNING - Quantsim export will stop exporting encodings for saving and loading in a future AIMET release.
+To export encodings for saving and loading, use QuantizationSimModel's save_encodings_to_json() utility instead.
+Export Complete
+
+AIMET Workflow Completed Successfully
+
+(aiment.env) (base) ubuntu22@simhadri:~/aimet_demo$ nano cle.py
+(aiment.env) (base) ubuntu22@simhadri:~/aimet_demo$ python cle.py 
+Before CLE
+/home/ubuntu22/aimet_demo/cle.py:16: DeprecationWarning: Cross Layer Scaling (CLS) technique works for combination of conv-conv or conv-relu-conv layers. Specifically, CLS does not work for combination of conv-relu6-conv layers. For aimet-torch<2.4, AIMET was force changing relu6 layers to relu in the model.Since aimet-torch==2.4, AIMET will no longer do this.As a result, combination of conv-relu6-conv layers won't be scaled.User can modify their model to change relu6 to relu before invoking AIMET,if this transformation does not impact floating point accuracy of the model.
+  equalize_model(
+2026-06-14 02:03:05,615 - ConnectedGraph - WARNING - Unable to isolate model outputs.
+CLE Completed
+
+(aiment.env) (base) ubuntu22@simhadri:~/aimet_demo$ nano bias_correction.py
+(aiment.env) (base) ubuntu22@simhadri:~/aimet_demo$ python bias_correction.py
+Running CLE...
+/home/ubuntu22/aimet_demo/bias_correction.py:16: DeprecationWarning: Cross Layer Scaling (CLS) technique works for combination of conv-conv or conv-relu-conv layers. Specifically, CLS does not work for combination of conv-relu6-conv layers. For aimet-torch<2.4, AIMET was force changing relu6 layers to relu in the model.Since aimet-torch==2.4, AIMET will no longer do this.As a result, combination of conv-relu6-conv layers won't be scaled.User can modify their model to change relu6 to relu before invoking AIMET,if this transformation does not impact floating point accuracy of the model.
+  equalize_model(
+2026-06-14 02:04:51,863 - ConnectedGraph - WARNING - Unable to isolate model outputs.
+CLE Completed
+Ready for Bias Correction
+
+(aiment.env) (base) ubuntu22@simhadri:~/aimet_demo$ python -c "import pkgutil, aimet_torch; print(sorted([m.name for m in pkgutil.iter_modules(aimet_torch.__path__)]))"
+['_base', '_builder', 'adaround', 'amp', 'batch_norm_fold', 'blockwise_sampler', 'bn_reestimation', 'cg_utils', 'channel_pruning', 'compress', 'compression_factory', 'cost_calculator', 'cross_layer_equalization', 'data_subsampler', 'deepspeed_utils', 'defs', 'elementwise_ops', 'examples', 'experimental', 'fp_quantization', 'layer_database', 'layer_output_utils', 'layer_selector', 'meta', 'mixed_precision', 'model_preparer', 'model_validator', 'nn', 'onnx', 'onnx_utils', 'peft', 'plots', 'plotting_utils', 'quant_analyzer', 'quantization', 'quantsim', 'quantsim_config', 'save_utils', 'seq_mse', 'torchscript_utils', 'translation_mapping', 'utils', 'v2', 'visualization_tools', 'visualize_model', 'visualize_serialized_data', 'winnow']
+
+(aiment.env) (base) ubuntu22@simhadri:~/aimet_demo$ nano inspect_adaround.py
+(aiment.env) (base) ubuntu22@simhadri:~/aimet_demo$ python inspect_adaround.py
+AdaroundParameters Signature:
+(data_loader: torch.utils.data.dataloader.DataLoader, num_batches: int, default_num_iterations: int = None, default_reg_param: float = 0.01, default_beta_range: Tuple = (20, 2), default_warm_start: float = 0.2, forward_fn: Callable[[torch.nn.modules.module.Module, Any], Any] = None)
+
+(aiment.env) (base) ubuntu22@simhadri:~/aimet_demo$ nano adaround.py
+(aiment.env) (base) ubuntu22@simhadri:~/aimet_demo$ python adaround.py
+Model Loaded
+DataLoader Created
+Adaround Parameters Created
+Starting AdaRound...
+2026-06-14 02:16:27,846 - Quant - INFO - Selecting DefaultOpInstanceConfigGenerator to compute the specialized config. hw_version:None
+2026-06-14 02:16:52,031 - Utils - INFO - Caching 4 batches from data loader at path location: /tmp/tmp_wjk9mqx
+2026-06-14 02:16:52,159 - Quant - INFO - Started Optimizing weight rounding of module: features.0.0                                                                                                        
+  0%|                                                                                                                                                                              | 0/141 [00:00<?, ?it/s]/home/ubuntu22/aimet_demo/aiment.env/lib/python3.10/site-packages/aimet_torch/_base/adaround/adaround_optimizer.py:303: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:838.)
+  return float(recons_err_hard), float(recons_err_soft)
+2026-06-14 02:16:53,823 - Quant - INFO - Started Optimizing weight rounding of module: features.1.conv.0.0                                                                                                 
+2026-06-14 02:16:55,311 - Quant - INFO - Started Optimizing weight rounding of module: features.1.conv.1                                                                                                   
+2026-06-14 02:16:56,585 - Quant - INFO - Started Optimizing weight rounding of module: features.2.conv.0.0                                                                                                 
+2026-06-14 02:16:59,168 - Quant - INFO - Started Optimizing weight rounding of module: features.2.conv.1.0                                                                                                 
+2026-06-14 02:17:01,397 - Quant - INFO - Started Optimizing weight rounding of module: features.2.conv.2                                                                                                   
+2026-06-14 02:17:02,656 - Quant - INFO - Started Optimizing weight rounding of module: features.3.conv.0.0                                                                                                 
+2026-06-14 02:17:04,603 - Quant - INFO - Started Optimizing weight rounding of module: features.3.conv.1.0                                                                                                 
+2026-06-14 02:17:06,505 - Quant - INFO - Started Optimizing weight rounding of module: features.3.conv.2                                                                                                   
+2026-06-14 02:17:07,894 - Quant - INFO - Started Optimizing weight rounding of module: features.4.conv.0.0                                                                                                 
+2026-06-14 02:17:09,655 - Quant - INFO - Started Optimizing weight rounding of module: features.4.conv.1.0                                                                                                 
+2026-06-14 02:17:11,164 - Quant - INFO - Started Optimizing weight rounding of module: features.4.conv.2                                                                                                   
+2026-06-14 02:17:12,368 - Quant - INFO - Started Optimizing weight rounding of module: features.5.conv.0.0                                                                                                 
+2026-06-14 02:17:13,712 - Quant - INFO - Started Optimizing weight rounding of module: features.5.conv.1.0                                                                                                 
+2026-06-14 02:17:15,189 - Quant - INFO - Started Optimizing weight rounding of module: features.5.conv.2                                                                                                   
+2026-06-14 02:17:16,492 - Quant - INFO - Started Optimizing weight rounding of module: features.6.conv.0.0                                                                                                 
+2026-06-14 02:17:17,905 - Quant - INFO - Started Optimizing weight rounding of module: features.6.conv.1.0                                                                                                 
+2026-06-14 02:17:19,421 - Quant - INFO - Started Optimizing weight rounding of module: features.6.conv.2                                                                                                   
+2026-06-14 02:17:20,946 - Quant - INFO - Started Optimizing weight rounding of module: features.7.conv.0.0                                                                                                 
+2026-06-14 02:17:22,437 - Quant - INFO - Started Optimizing weight rounding of module: features.7.conv.1.0                                                                                                 
+2026-06-14 02:17:23,845 - Quant - INFO - Started Optimizing weight rounding of module: features.7.conv.2                                                                                                   
+2026-06-14 02:17:25,176 - Quant - INFO - Started Optimizing weight rounding of module: features.8.conv.0.0                                                                                                 
+2026-06-14 02:17:26,584 - Quant - INFO - Started Optimizing weight rounding of module: features.8.conv.1.0                                                                                                 
+2026-06-14 02:17:28,036 - Quant - INFO - Started Optimizing weight rounding of module: features.8.conv.2                                                                                                   
+2026-06-14 02:17:29,442 - Quant - INFO - Started Optimizing weight rounding of module: features.9.conv.0.0                                                                                                 
+2026-06-14 02:17:30,881 - Quant - INFO - Started Optimizing weight rounding of module: features.9.conv.1.0                                                                                                 
+2026-06-14 02:17:32,369 - Quant - INFO - Started Optimizing weight rounding of module: features.9.conv.2                                                                                                   
+2026-06-14 02:17:33,790 - Quant - INFO - Started Optimizing weight rounding of module: features.10.conv.0.0                                                                                                
+2026-06-14 02:17:35,282 - Quant - INFO - Started Optimizing weight rounding of module: features.10.conv.1.0                                                                                                
+2026-06-14 02:17:36,805 - Quant - INFO - Started Optimizing weight rounding of module: features.10.conv.2                                                                                                  
+2026-06-14 02:17:38,271 - Quant - INFO - Started Optimizing weight rounding of module: features.11.conv.0.0                                                                                                
+2026-06-14 02:17:39,790 - Quant - INFO - Started Optimizing weight rounding of module: features.11.conv.1.0                                                                                                
+2026-06-14 02:17:41,336 - Quant - INFO - Started Optimizing weight rounding of module: features.11.conv.2                                                                                                  
+2026-06-14 02:17:42,880 - Quant - INFO - Started Optimizing weight rounding of module: features.12.conv.0.0                                                                                                
+2026-06-14 02:17:44,533 - Quant - INFO - Started Optimizing weight rounding of module: features.12.conv.1.0                                                                                                
+2026-06-14 02:17:46,205 - Quant - INFO - Started Optimizing weight rounding of module: features.12.conv.2                                                                                                  
+2026-06-14 02:17:47,799 - Quant - INFO - Started Optimizing weight rounding of module: features.13.conv.0.0                                                                                                
+2026-06-14 02:17:49,495 - Quant - INFO - Started Optimizing weight rounding of module: features.13.conv.1.0                                                                                                
+2026-06-14 02:17:51,232 - Quant - INFO - Started Optimizing weight rounding of module: features.13.conv.2                                                                                                  
+2026-06-14 02:17:52,882 - Quant - INFO - Started Optimizing weight rounding of module: features.14.conv.0.0                                                                                                
+2026-06-14 02:17:54,620 - Quant - INFO - Started Optimizing weight rounding of module: features.14.conv.1.0                                                                                                
+2026-06-14 02:17:56,273 - Quant - INFO - Started Optimizing weight rounding of module: features.14.conv.2                                                                                                  
+2026-06-14 02:17:57,880 - Quant - INFO - Started Optimizing weight rounding of module: features.15.conv.0.0                                                                                                
+2026-06-14 02:17:59,688 - Quant - INFO - Started Optimizing weight rounding of module: features.15.conv.1.0                                                                                                
+2026-06-14 02:18:01,341 - Quant - INFO - Started Optimizing weight rounding of module: features.15.conv.2                                                                                                  
+2026-06-14 02:18:03,011 - Quant - INFO - Started Optimizing weight rounding of module: features.16.conv.0.0                                                                                                
+2026-06-14 02:18:04,737 - Quant - INFO - Started Optimizing weight rounding of module: features.16.conv.1.0                                                                                                
+2026-06-14 02:18:06,800 - Quant - INFO - Started Optimizing weight rounding of module: features.16.conv.2                                                                                                  
+2026-06-14 02:18:08,559 - Quant - INFO - Started Optimizing weight rounding of module: features.17.conv.0.0                                                                                                
+2026-06-14 02:18:10,299 - Quant - INFO - Started Optimizing weight rounding of module: features.17.conv.1.0                                                                                                
+2026-06-14 02:18:12,012 - Quant - INFO - Started Optimizing weight rounding of module: features.17.conv.2                                                                                                  
+2026-06-14 02:18:13,837 - Quant - INFO - Started Optimizing weight rounding of module: features.18.0                                                                                                       
+2026-06-14 02:18:15,780 - Quant - INFO - Started Optimizing weight rounding of module: classifier.1                                                                                                        
+100%|████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████| 141/141 [01:26<00:00,  1.64it/s]
+2026-06-14 02:18:18,637 - Quant - INFO - Completed Adarounding Model
+AdaRound Completed
+Model Saved in ./output
+
+(aiment.env) (base) ubuntu22@simhadri:~/aimet_demo$ nano export_onnx.py 
+(aiment.env) (base) ubuntu22@simhadri:~/aimet_demo$ python export_onnx.py
+Model loaded
+Running AdaRound...
+2026-06-14 02:56:48,039 - Quant - INFO - Selecting DefaultOpInstanceConfigGenerator to compute the specialized config. hw_version:None
+2026-06-14 02:57:09,052 - Utils - INFO - Caching 4 batches from data loader at path location: /tmp/tmpjpmaftzx
+2026-06-14 02:57:09,076 - Quant - INFO - Started Optimizing weight rounding of module: features.0.0                                                                                                        
+  0%|                                                                                                                                                                              | 0/141 [00:00<?, ?it/s]/home/ubuntu22/aimet_demo/aiment.env/lib/python3.10/site-packages/aimet_torch/_base/adaround/adaround_optimizer.py:303: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:838.)
+  return float(recons_err_hard), float(recons_err_soft)
+2026-06-14 02:57:10,093 - Quant - INFO - Started Optimizing weight rounding of module: features.1.conv.0.0                                                                                                 
+2026-06-14 02:57:11,407 - Quant - INFO - Started Optimizing weight rounding of module: features.1.conv.1                                                                                                   
+2026-06-14 02:57:12,526 - Quant - INFO - Started Optimizing weight rounding of module: features.2.conv.0.0                                                                                                 
+2026-06-14 02:57:14,852 - Quant - INFO - Started Optimizing weight rounding of module: features.2.conv.1.0                                                                                                 
+2026-06-14 02:57:16,697 - Quant - INFO - Started Optimizing weight rounding of module: features.2.conv.2                                                                                                   
+2026-06-14 02:57:17,738 - Quant - INFO - Started Optimizing weight rounding of module: features.3.conv.0.0                                                                                                 
+2026-06-14 02:57:19,190 - Quant - INFO - Started Optimizing weight rounding of module: features.3.conv.1.0                                                                                                 
+2026-06-14 02:57:20,971 - Quant - INFO - Started Optimizing weight rounding of module: features.3.conv.2                                                                                                   
+2026-06-14 02:57:22,318 - Quant - INFO - Started Optimizing weight rounding of module: features.4.conv.0.0                                                                                                 
+2026-06-14 02:57:23,985 - Quant - INFO - Started Optimizing weight rounding of module: features.4.conv.1.0                                                                                                 
+2026-06-14 02:57:25,437 - Quant - INFO - Started Optimizing weight rounding of module: features.4.conv.2                                                                                                   
+2026-06-14 02:57:26,575 - Quant - INFO - Started Optimizing weight rounding of module: features.5.conv.0.0                                                                                                 
+2026-06-14 02:57:27,838 - Quant - INFO - Started Optimizing weight rounding of module: features.5.conv.1.0                                                                                                 
+2026-06-14 02:57:29,248 - Quant - INFO - Started Optimizing weight rounding of module: features.5.conv.2                                                                                                   
+2026-06-14 02:57:30,469 - Quant - INFO - Started Optimizing weight rounding of module: features.6.conv.0.0                                                                                                 
+2026-06-14 02:57:31,795 - Quant - INFO - Started Optimizing weight rounding of module: features.6.conv.1.0                                                                                                 
+2026-06-14 02:57:33,226 - Quant - INFO - Started Optimizing weight rounding of module: features.6.conv.2                                                                                                   
+2026-06-14 02:57:34,671 - Quant - INFO - Started Optimizing weight rounding of module: features.7.conv.0.0                                                                                                 
+2026-06-14 02:57:36,078 - Quant - INFO - Started Optimizing weight rounding of module: features.7.conv.1.0                                                                                                 
+2026-06-14 02:57:37,402 - Quant - INFO - Started Optimizing weight rounding of module: features.7.conv.2                                                                                                   
+2026-06-14 02:57:38,645 - Quant - INFO - Started Optimizing weight rounding of module: features.8.conv.0.0                                                                                                 
+2026-06-14 02:57:39,972 - Quant - INFO - Started Optimizing weight rounding of module: features.8.conv.1.0                                                                                                 
+2026-06-14 02:57:41,340 - Quant - INFO - Started Optimizing weight rounding of module: features.8.conv.2                                                                                                   
+2026-06-14 02:57:42,660 - Quant - INFO - Started Optimizing weight rounding of module: features.9.conv.0.0                                                                                                 
+2026-06-14 02:57:44,017 - Quant - INFO - Started Optimizing weight rounding of module: features.9.conv.1.0                                                                                                 
+2026-06-14 02:57:45,408 - Quant - INFO - Started Optimizing weight rounding of module: features.9.conv.2                                                                                                   
+2026-06-14 02:57:46,746 - Quant - INFO - Started Optimizing weight rounding of module: features.10.conv.0.0                                                                                                
+2026-06-14 02:57:48,133 - Quant - INFO - Started Optimizing weight rounding of module: features.10.conv.1.0                                                                                                
+2026-06-14 02:57:49,558 - Quant - INFO - Started Optimizing weight rounding of module: features.10.conv.2                                                                                                  
+2026-06-14 02:57:50,935 - Quant - INFO - Started Optimizing weight rounding of module: features.11.conv.0.0                                                                                                
+2026-06-14 02:57:52,352 - Quant - INFO - Started Optimizing weight rounding of module: features.11.conv.1.0                                                                                                
+2026-06-14 02:57:53,818 - Quant - INFO - Started Optimizing weight rounding of module: features.11.conv.2                                                                                                  
+2026-06-14 02:57:55,245 - Quant - INFO - Started Optimizing weight rounding of module: features.12.conv.0.0                                                                                                
+2026-06-14 02:57:56,821 - Quant - INFO - Started Optimizing weight rounding of module: features.12.conv.1.0                                                                                                
+2026-06-14 02:57:58,428 - Quant - INFO - Started Optimizing weight rounding of module: features.12.conv.2                                                                                                  
+2026-06-14 02:57:59,938 - Quant - INFO - Started Optimizing weight rounding of module: features.13.conv.0.0                                                                                                
+2026-06-14 02:58:01,537 - Quant - INFO - Started Optimizing weight rounding of module: features.13.conv.1.0                                                                                                
+2026-06-14 02:58:03,187 - Quant - INFO - Started Optimizing weight rounding of module: features.13.conv.2                                                                                                  
+2026-06-14 02:58:04,767 - Quant - INFO - Started Optimizing weight rounding of module: features.14.conv.0.0                                                                                                
+2026-06-14 02:58:06,402 - Quant - INFO - Started Optimizing weight rounding of module: features.14.conv.1.0                                                                                                
+2026-06-14 02:58:07,974 - Quant - INFO - Started Optimizing weight rounding of module: features.14.conv.2                                                                                                  
+2026-06-14 02:58:09,528 - Quant - INFO - Started Optimizing weight rounding of module: features.15.conv.0.0                                                                                                
+2026-06-14 02:58:11,165 - Quant - INFO - Started Optimizing weight rounding of module: features.15.conv.1.0                                                                                                
+2026-06-14 02:58:12,749 - Quant - INFO - Started Optimizing weight rounding of module: features.15.conv.2                                                                                                  
+2026-06-14 02:58:14,334 - Quant - INFO - Started Optimizing weight rounding of module: features.16.conv.0.0                                                                                                
+2026-06-14 02:58:15,952 - Quant - INFO - Started Optimizing weight rounding of module: features.16.conv.1.0                                                                                                
+2026-06-14 02:58:17,711 - Quant - INFO - Started Optimizing weight rounding of module: features.16.conv.2                                                                                                  
+2026-06-14 02:58:19,328 - Quant - INFO - Started Optimizing weight rounding of module: features.17.conv.0.0                                                                                                
+2026-06-14 02:58:20,984 - Quant - INFO - Started Optimizing weight rounding of module: features.17.conv.1.0                                                                                                
+2026-06-14 02:58:22,622 - Quant - INFO - Started Optimizing weight rounding of module: features.17.conv.2                                                                                                  
+2026-06-14 02:58:24,365 - Quant - INFO - Started Optimizing weight rounding of module: features.18.0                                                                                                       
+2026-06-14 02:58:26,243 - Quant - INFO - Started Optimizing weight rounding of module: classifier.1                                                                                                        
+100%|████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████| 141/141 [01:19<00:00,  1.78it/s]
+2026-06-14 02:58:28,817 - Quant - INFO - Completed Adarounding Model
+AdaRound completed
+Exporting ONNX...
+[torch.onnx] Obtain model graph for `MobileNetV2([...]` with `torch.export.export(..., strict=False)`...
+[torch.onnx] Obtain model graph for `MobileNetV2([...]` with `torch.export.export(..., strict=False)`... ✅
+[torch.onnx] Run decompositions...
+/usr/lib/python3.10/copyreg.py:101: FutureWarning: `isinstance(treespec, LeafSpec)` is deprecated, use `isinstance(treespec, TreeSpec) and treespec.is_leaf()` instead.
+  return cls.__new__(cls, *args)
+[torch.onnx] Run decompositions... ✅
+[torch.onnx] Translate the graph into ONNX...
+[torch.onnx] Translate the graph into ONNX... ✅
+[torch.onnx] Optimize the ONNX graph...
+[torch.onnx] Optimize the ONNX graph... ✅
+ONNX export completed → mobilenet_aimet.onnx
+
+Install SNPE SDK (required)
+
+You must download it from Qualcomm:
+
+👉 https://developer.qualcomm.com/software/qualcomm-neural-processing-sdk
+
+(aiment.env) (base) ubuntu22@simhadri:~/aimet_demo$ find ~/aimet_demo/v2.47.0.260601 -name "snpe-onnx-to-dlc"
+/home/ubuntu22/aimet_demo/v2.47.0.260601/qairt/2.47.0.260601/bin/x86_64-windows-msvc/snpe-onnx-to-dlc
+/home/ubuntu22/aimet_demo/v2.47.0.260601/qairt/2.47.0.260601/bin/x86_64-linux-clang/snpe-onnx-to-dlc
+(aiment.env) (base) ubuntu22@simhadri:~/aimet_demo/v2.47.0.260601/qairt/2.47.0.260601/bin/x86_64-linux-clang$ ls
+genie-app                 qairt-dlc-prepare               qnn-accuracy-debugger           qnn-op-package-generator  snpe-accuracy-debugger     snpe-dlc-viewer             snpe-throughput-net-run
+genie-t2e-run             qairt-dlc-to-json               qnn-architecture-checker        qnn-platform-validator    snpe-architecture-checker  snpe-net-run                snpe-udo-package-generator
+genie-t2t-run             qairt-lora-adapter-bin-updater  qnn-context-binary-generator    qnn-profile-viewer        snpe-diagview              snpe-onnx-to-dlc
+qairt-accuracy-debugger   qairt-lora-importer             qnn-context-binary-utility      qnn-pytorch-converter     snpe-dlc-diff              snpe-parallel-run
+qairt-accuracy-evaluator  qairt-lora-mapper               qnn-genai-transformer-composer  qnn-tensorflow-converter  snpe-dlc-graph-prepare     snpe-platform-validator-py
+qairt-converter           qairt-lora-model-creator        qnn-model-lib-generator         qnn-tflite-converter      snpe-dlc-info              snpe-pytorch-to-dlc
+qairt-dlc-diff            qairt-net-run                   qnn-net-run                     qnn-throughput-net-run    snpe-dlc-quant             snpe-tensorflow-to-dlc
+qairt-dlc-info            qairt-quantizer                 qnn-onnx-converter              qtld-profile-viewer       snpe-dlc-quantize          snpe-tflite-to-dlc
+
+Step 1: Set correct SNPE root (IMPORTANT)
+(aiment.env) (base) ubuntu22@simhadri:~/aimet_demo/v2.47.0.260601/qairt/2.47.0.260601/bin/x86_64-linux-clang$ export SNPE_ROOT=~/aimet_demo/v2.47.0.260601/qairt/2.47.0.260601
+🔹 Step 2: Add correct PATH
+(aiment.env) (base) ubuntu22@simhadri:~/aimet_demo/v2.47.0.260601/qairt/2.47.0.260601/bin/x86_64-linux-clang$ export PATH=$SNPE_ROOT/bin/x86_64-linux-clang:$PATH
+🔹 Step 3: Add libraries
+(aiment.env) (base) ubuntu22@simhadri:~/aimet_demo/v2.47.0.260601/qairt/2.47.0.260601/bin/x86_64-linux-clang$ export LD_LIBRARY_PATH=$SNPE_ROOT/lib/x86_64-linux-clang:$LD_LIBRARY_PATH
+🔹 Step 4: Verify
+(aiment.env) (base) ubuntu22@simhadri:~/aimet_demo/v2.47.0.260601/qairt/2.47.0.260601/bin/x86_64-linux-clang$ which snpe-onnx-to-dlc
+/home/ubuntu22/aimet_demo/v2.47.0.260601/qairt/2.47.0.260601/bin/x86_64-linux-clang/snpe-onnx-to-dlc
+
+troubleshoot 		-------*****------
+
+
+(aiment.env) (base) ubuntu22@simhadri:~/aimet_demo/v2.47.0.260601/qairt/2.47.0.260601/bin/x86_64-linux-clang$ which snpe-onnx-to-dlc
+/home/ubuntu22/aimet_demo/v2.47.0.260601/qairt/2.47.0.260601/bin/x86_64-linux-clang/snpe-onnx-to-dlc
+(aiment.env) (base) ubuntu22@simhadri:~/aimet_demo/v2.47.0.260601/qairt/2.47.0.260601/bin/x86_64-linux-clang$ snpe-onnx-to-dlc --help
+Traceback (most recent call last):
+  File "/home/ubuntu22/aimet_demo/v2.47.0.260601/qairt/2.47.0.260601/lib/python/qti/aisw/converters/common/__init__.py", line 128, in <module>
+    from . import libPyIrGraph310 as ir_graph
+ImportError: cannot import name 'libPyIrGraph310' from partially initialized module 'qti.aisw.converters.common' (most likely due to a circular import) (/home/ubuntu22/aimet_demo/v2.47.0.260601/qairt/2.47.0.260601/lib/python/qti/aisw/converters/common/__init__.py)
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/ubuntu22/aimet_demo/v2.47.0.260601/qairt/2.47.0.260601/bin/x86_64-linux-clang/snpe-onnx-to-dlc", line 20, in <module>
+    from qti.aisw.converters import onnx as onnx_converter
+  File "/home/ubuntu22/aimet_demo/v2.47.0.260601/qairt/2.47.0.260601/lib/python/qti/aisw/converters/onnx/__init__.py", line 8, in <module>
+    from .onnx_to_ir import OnnxConverterFrontend
+  File "/home/ubuntu22/aimet_demo/v2.47.0.260601/qairt/2.47.0.260601/lib/python/qti/aisw/converters/onnx/onnx_to_ir.py", line 16, in <module>
+    from qti.aisw.converters.common.converter_ir.op_graph import TraceType
+  File "/home/ubuntu22/aimet_demo/v2.47.0.260601/qairt/2.47.0.260601/lib/python/qti/aisw/converters/common/__init__.py", line 154, in <module>
+    raise e
+  File "/home/ubuntu22/aimet_demo/v2.47.0.260601/qairt/2.47.0.260601/lib/python/qti/aisw/converters/common/__init__.py", line 74, in <module>
+    import libPyIrGraph310 as ir_graph
+ImportError: libc++.so.1: cannot open shared object file: No such file or directory
+		
+		-------*****------
+
+(aiment.env) (base) ubuntu22@simhadri:~/aimet_demo/v2.47.0.260601/qairt/2.47.0.260601/bin/x86_64-linux-clang$ sudo apt update
+sudo apt install libc++1 libc++abi1
+[sudo] password for ubuntu22: 
+Hit:1 https://dl.google.com/linux/chrome/deb stable InRelease                                                                               
+Hit:2 http://security.ubuntu.com/ubuntu jammy-security InRelease                                                                            
+Hit:3 http://in.archive.ubuntu.com/ubuntu jammy InRelease
+Hit:4 http://in.archive.ubuntu.com/ubuntu jammy-updates InRelease
+Hit:5 http://in.archive.ubuntu.com/ubuntu jammy-backports InRelease
+Reading package lists... Done
+Building dependency tree... Done
+Reading state information... Done
+38 packages can be upgraded. Run 'apt list --upgradable' to see them.
+Reading package lists... Done
+Building dependency tree... Done
+Reading state information... Done
+The following packages were automatically installed and are no longer required:
+  linux-headers-6.8.0-110-generic linux-hwe-6.8-headers-6.8.0-110 linux-hwe-6.8-tools-6.8.0-110 linux-image-6.8.0-110-generic linux-modules-6.8.0-110-generic linux-modules-extra-6.8.0-110-generic
+  linux-tools-6.8.0-110-generic
+Use 'sudo apt autoremove' to remove them.
+The following additional packages will be installed:
+  libc++1-14 libc++abi1-14 libunwind-14
+Suggested packages:
+  clang
+The following NEW packages will be installed:
+  libc++1 libc++1-14 libc++abi1 libc++abi1-14 libunwind-14
+0 upgraded, 5 newly installed, 0 to remove and 38 not upgraded.
+Need to get 382 kB of archives.
+After this operation, 1,495 kB of additional disk space will be used.
+Do you want to continue? [Y/n] y
+Get:1 http://in.archive.ubuntu.com/ubuntu jammy-updates/main amd64 libunwind-14 amd64 1:14.0.0-1ubuntu1.1 [20.3 kB]
+Get:2 http://in.archive.ubuntu.com/ubuntu jammy-updates/universe amd64 libc++abi1-14 amd64 1:14.0.0-1ubuntu1.1 [66.9 kB]
+Get:3 http://in.archive.ubuntu.com/ubuntu jammy-updates/universe amd64 libc++1-14 amd64 1:14.0.0-1ubuntu1.1 [289 kB]
+Get:4 http://in.archive.ubuntu.com/ubuntu jammy/universe amd64 libc++1 amd64 1:14.0-55~exp2 [3,160 B]
+Get:5 http://in.archive.ubuntu.com/ubuntu jammy/universe amd64 libc++abi1 amd64 1:14.0-55~exp2 [3,094 B]
+Fetched 382 kB in 1s (270 kB/s)       
+Selecting previously unselected package libunwind-14:amd64.
+(Reading database ... 254947 files and directories currently installed.)
+Preparing to unpack .../libunwind-14_1%3a14.0.0-1ubuntu1.1_amd64.deb ...
+Unpacking libunwind-14:amd64 (1:14.0.0-1ubuntu1.1) ...
+Selecting previously unselected package libc++abi1-14:amd64.
+Preparing to unpack .../libc++abi1-14_1%3a14.0.0-1ubuntu1.1_amd64.deb ...
+Unpacking libc++abi1-14:amd64 (1:14.0.0-1ubuntu1.1) ...
+Selecting previously unselected package libc++1-14:amd64.
+Preparing to unpack .../libc++1-14_1%3a14.0.0-1ubuntu1.1_amd64.deb ...
+Unpacking libc++1-14:amd64 (1:14.0.0-1ubuntu1.1) ...
+Selecting previously unselected package libc++1:amd64.
+Preparing to unpack .../libc++1_1%3a14.0-55~exp2_amd64.deb ...
+Unpacking libc++1:amd64 (1:14.0-55~exp2) ...
+Selecting previously unselected package libc++abi1:amd64.
+Preparing to unpack .../libc++abi1_1%3a14.0-55~exp2_amd64.deb ...
+Unpacking libc++abi1:amd64 (1:14.0-55~exp2) ...
+Setting up libunwind-14:amd64 (1:14.0.0-1ubuntu1.1) ...
+Setting up libc++abi1-14:amd64 (1:14.0.0-1ubuntu1.1) ...
+Setting up libc++abi1:amd64 (1:14.0-55~exp2) ...
+Setting up libc++1-14:amd64 (1:14.0.0-1ubuntu1.1) ...
+Setting up libc++1:amd64 (1:14.0-55~exp2) ...
+Processing triggers for libc-bin (2.35-0ubuntu3.13) ...
+
+(aiment.env) (base) ubuntu22@simhadri:~/aimet_demo/v2.47.0.260601/qairt/2.47.0.260601/bin/x86_64-linux-clang$ sudo apt install llvm libc++-dev libc++abi-dev
+Reading package lists... Done
+Building dependency tree... Done
+Reading state information... Done
+The following packages were automatically installed and are no longer required:
+  linux-headers-6.8.0-110-generic linux-hwe-6.8-headers-6.8.0-110 linux-hwe-6.8-tools-6.8.0-110 linux-image-6.8.0-110-generic linux-modules-6.8.0-110-generic linux-modules-extra-6.8.0-110-generic
+  linux-tools-6.8.0-110-generic
+Use 'sudo apt autoremove' to remove them.
+The following additional packages will be installed:
+  binfmt-support icu-devtools libc++-14-dev libc++abi-14-dev libclang-cpp14 libffi-dev libicu-dev libllvm14 libpfm4 libunwind-14-dev libxml2-dev libz3-4 libz3-dev llvm-14 llvm-14-dev
+  llvm-14-linker-tools llvm-14-runtime llvm-14-tools llvm-runtime python3-pygments
+Suggested packages:
+  icu-doc llvm-14-doc python-pygments-doc ttf-bitstream-vera
+The following NEW packages will be installed:
+  binfmt-support icu-devtools libc++-14-dev libc++-dev libc++abi-14-dev libc++abi-dev libclang-cpp14 libffi-dev libicu-dev libllvm14 libpfm4 libunwind-14-dev libxml2-dev libz3-4 libz3-dev llvm llvm-14
+  llvm-14-dev llvm-14-linker-tools llvm-14-runtime llvm-14-tools llvm-runtime python3-pygments
+0 upgraded, 23 newly installed, 0 to remove and 38 not upgraded.
+Need to get 110 MB of archives.
+After this operation, 588 MB of additional disk space will be used.
+Do you want to continue? [Y/n] y
+Get:1 http://in.archive.ubuntu.com/ubuntu jammy/main amd64 binfmt-support amd64 2.2.1-2 [55.8 kB]
+Get:2 http://in.archive.ubuntu.com/ubuntu jammy/main amd64 icu-devtools amd64 70.1-2 [197 kB]
+Get:3 http://in.archive.ubuntu.com/ubuntu jammy-updates/main amd64 libunwind-14-dev amd64 1:14.0.0-1ubuntu1.1 [39.0 kB]
+Get:4 http://in.archive.ubuntu.com/ubuntu jammy-updates/universe amd64 libc++-14-dev amd64 1:14.0.0-1ubuntu1.1 [961 kB]
+Get:5 http://in.archive.ubuntu.com/ubuntu jammy-updates/universe amd64 libc++abi-14-dev amd64 1:14.0.0-1ubuntu1.1 [93.2 kB]
+Get:6 http://in.archive.ubuntu.com/ubuntu jammy-updates/main amd64 libllvm14 amd64 1:14.0.0-1ubuntu1.1 [24.0 MB]
+Get:7 http://in.archive.ubuntu.com/ubuntu jammy-updates/universe amd64 libclang-cpp14 amd64 1:14.0.0-1ubuntu1.1 [12.1 MB]                                                                                  
+Get:8 http://in.archive.ubuntu.com/ubuntu jammy/main amd64 libicu-dev amd64 70.1-2 [11.6 MB]                                                                                                               
+Get:9 http://in.archive.ubuntu.com/ubuntu jammy-updates/main amd64 libxml2-dev amd64 2.9.13+dfsg-1ubuntu0.11 [805 kB]                                                                                      
+Get:10 http://in.archive.ubuntu.com/ubuntu jammy-updates/universe amd64 llvm-14-runtime amd64 1:14.0.0-1ubuntu1.1 [484 kB]                                                                                 
+Get:11 http://in.archive.ubuntu.com/ubuntu jammy/universe amd64 llvm-runtime amd64 1:14.0-55~exp2 [3,204 B]                                                                                                
+Get:12 http://in.archive.ubuntu.com/ubuntu jammy-updates/universe amd64 llvm-14-linker-tools amd64 1:14.0.0-1ubuntu1.1 [1,355 kB]                                                                          
+Get:13 http://in.archive.ubuntu.com/ubuntu jammy-updates/main amd64 libpfm4 amd64 4.11.1+git32-gd0b85fb-1ubuntu0.1 [345 kB]                                                                                
+Get:14 http://in.archive.ubuntu.com/ubuntu jammy-updates/universe amd64 llvm-14 amd64 1:14.0.0-1ubuntu1.1 [12.7 MB]                                                                                        
+Get:15 http://in.archive.ubuntu.com/ubuntu jammy/universe amd64 llvm amd64 1:14.0-55~exp2 [3,758 B]                                                                                                        
+Get:16 http://in.archive.ubuntu.com/ubuntu jammy/main amd64 libffi-dev amd64 3.4.2-4 [63.7 kB]                                                                                                             
+Get:17 http://in.archive.ubuntu.com/ubuntu jammy-updates/main amd64 python3-pygments all 2.11.2+dfsg-2ubuntu0.1 [750 kB]                                                                                   
+Get:18 http://in.archive.ubuntu.com/ubuntu jammy-updates/universe amd64 llvm-14-tools amd64 1:14.0.0-1ubuntu1.1 [404 kB]                                                                                   
+Get:19 http://in.archive.ubuntu.com/ubuntu jammy/universe amd64 libz3-4 amd64 4.8.12-1 [5,766 kB]                                                                                                          
+Get:20 http://in.archive.ubuntu.com/ubuntu jammy/universe amd64 libz3-dev amd64 4.8.12-1 [72.2 kB]                                                                                                         
+Get:21 http://in.archive.ubuntu.com/ubuntu jammy-updates/universe amd64 llvm-14-dev amd64 1:14.0.0-1ubuntu1.1 [37.8 MB]                                                                                    
+Get:22 http://in.archive.ubuntu.com/ubuntu jammy/universe amd64 libc++-dev amd64 1:14.0-55~exp2 [3,184 B]                                                                                                  
+Get:23 http://in.archive.ubuntu.com/ubuntu jammy/universe amd64 libc++abi-dev amd64 1:14.0-55~exp2 [3,320 B]                                                                                               
+Fetched 110 MB in 51s (2,150 kB/s)                                                                                                                                                                         
+Selecting previously unselected package binfmt-support.
+(Reading database ... 254984 files and directories currently installed.)
+Preparing to unpack .../00-binfmt-support_2.2.1-2_amd64.deb ...
+Unpacking binfmt-support (2.2.1-2) ...
+Selecting previously unselected package icu-devtools.
+Preparing to unpack .../01-icu-devtools_70.1-2_amd64.deb ...
+Unpacking icu-devtools (70.1-2) ...
+Selecting previously unselected package libunwind-14-dev:amd64.
+Preparing to unpack .../02-libunwind-14-dev_1%3a14.0.0-1ubuntu1.1_amd64.deb ...
+Unpacking libunwind-14-dev:amd64 (1:14.0.0-1ubuntu1.1) ...
+Selecting previously unselected package libc++-14-dev:amd64.
+Preparing to unpack .../03-libc++-14-dev_1%3a14.0.0-1ubuntu1.1_amd64.deb ...
+Unpacking libc++-14-dev:amd64 (1:14.0.0-1ubuntu1.1) ...
+Selecting previously unselected package libc++abi-14-dev:amd64.
+Preparing to unpack .../04-libc++abi-14-dev_1%3a14.0.0-1ubuntu1.1_amd64.deb ...
+Unpacking libc++abi-14-dev:amd64 (1:14.0.0-1ubuntu1.1) ...
+Selecting previously unselected package libllvm14:amd64.
+Preparing to unpack .../05-libllvm14_1%3a14.0.0-1ubuntu1.1_amd64.deb ...
+Unpacking libllvm14:amd64 (1:14.0.0-1ubuntu1.1) ...
+Selecting previously unselected package libclang-cpp14.
+Preparing to unpack .../06-libclang-cpp14_1%3a14.0.0-1ubuntu1.1_amd64.deb ...
+Unpacking libclang-cpp14 (1:14.0.0-1ubuntu1.1) ...
+Selecting previously unselected package libicu-dev:amd64.
+Preparing to unpack .../07-libicu-dev_70.1-2_amd64.deb ...
+Unpacking libicu-dev:amd64 (70.1-2) ...
+Selecting previously unselected package libxml2-dev:amd64.
+Preparing to unpack .../08-libxml2-dev_2.9.13+dfsg-1ubuntu0.11_amd64.deb ...
+Unpacking libxml2-dev:amd64 (2.9.13+dfsg-1ubuntu0.11) ...
+Selecting previously unselected package llvm-14-runtime.
+Preparing to unpack .../09-llvm-14-runtime_1%3a14.0.0-1ubuntu1.1_amd64.deb ...
+Unpacking llvm-14-runtime (1:14.0.0-1ubuntu1.1) ...
+Selecting previously unselected package llvm-runtime:amd64.
+Preparing to unpack .../10-llvm-runtime_1%3a14.0-55~exp2_amd64.deb ...
+Unpacking llvm-runtime:amd64 (1:14.0-55~exp2) ...
+Selecting previously unselected package llvm-14-linker-tools.
+Preparing to unpack .../11-llvm-14-linker-tools_1%3a14.0.0-1ubuntu1.1_amd64.deb ...
+Unpacking llvm-14-linker-tools (1:14.0.0-1ubuntu1.1) ...
+Selecting previously unselected package libpfm4:amd64.
+Preparing to unpack .../12-libpfm4_4.11.1+git32-gd0b85fb-1ubuntu0.1_amd64.deb ...
+Unpacking libpfm4:amd64 (4.11.1+git32-gd0b85fb-1ubuntu0.1) ...
+Selecting previously unselected package llvm-14.
+Preparing to unpack .../13-llvm-14_1%3a14.0.0-1ubuntu1.1_amd64.deb ...
+Unpacking llvm-14 (1:14.0.0-1ubuntu1.1) ...
+Selecting previously unselected package llvm.
+Preparing to unpack .../14-llvm_1%3a14.0-55~exp2_amd64.deb ...
+Unpacking llvm (1:14.0-55~exp2) ...
+Selecting previously unselected package libffi-dev:amd64.
+Preparing to unpack .../15-libffi-dev_3.4.2-4_amd64.deb ...
+Unpacking libffi-dev:amd64 (3.4.2-4) ...
+Selecting previously unselected package python3-pygments.
+Preparing to unpack .../16-python3-pygments_2.11.2+dfsg-2ubuntu0.1_all.deb ...
+Unpacking python3-pygments (2.11.2+dfsg-2ubuntu0.1) ...
+Selecting previously unselected package llvm-14-tools.
+Preparing to unpack .../17-llvm-14-tools_1%3a14.0.0-1ubuntu1.1_amd64.deb ...
+Unpacking llvm-14-tools (1:14.0.0-1ubuntu1.1) ...
+Selecting previously unselected package libz3-4:amd64.
+Preparing to unpack .../18-libz3-4_4.8.12-1_amd64.deb ...
+Unpacking libz3-4:amd64 (4.8.12-1) ...
+Selecting previously unselected package libz3-dev:amd64.
+Preparing to unpack .../19-libz3-dev_4.8.12-1_amd64.deb ...
+Unpacking libz3-dev:amd64 (4.8.12-1) ...
+Selecting previously unselected package llvm-14-dev.
+Preparing to unpack .../20-llvm-14-dev_1%3a14.0.0-1ubuntu1.1_amd64.deb ...
+Unpacking llvm-14-dev (1:14.0.0-1ubuntu1.1) ...
+Selecting previously unselected package libc++-dev:amd64.
+Preparing to unpack .../21-libc++-dev_1%3a14.0-55~exp2_amd64.deb ...
+Unpacking libc++-dev:amd64 (1:14.0-55~exp2) ...
+Selecting previously unselected package libc++abi-dev:amd64.
+Preparing to unpack .../22-libc++abi-dev_1%3a14.0-55~exp2_amd64.deb ...
+Unpacking libc++abi-dev:amd64 (1:14.0-55~exp2) ...
+Setting up libffi-dev:amd64 (3.4.2-4) ...
+Setting up libunwind-14-dev:amd64 (1:14.0.0-1ubuntu1.1) ...
+Setting up python3-pygments (2.11.2+dfsg-2ubuntu0.1) ...
+Setting up libz3-4:amd64 (4.8.12-1) ...
+Setting up libpfm4:amd64 (4.11.1+git32-gd0b85fb-1ubuntu0.1) ...
+Setting up binfmt-support (2.2.1-2) ...
+update-binfmts: warning: python3.10 already enabled in kernel.
+Created symlink /etc/systemd/system/multi-user.target.wants/binfmt-support.service → /lib/systemd/system/binfmt-support.service.
+Setting up icu-devtools (70.1-2) ...
+Setting up libllvm14:amd64 (1:14.0.0-1ubuntu1.1) ...
+Setting up llvm-14-linker-tools (1:14.0.0-1ubuntu1.1) ...
+Setting up libc++abi-14-dev:amd64 (1:14.0.0-1ubuntu1.1) ...
+Setting up libicu-dev:amd64 (70.1-2) ...
+Setting up libc++abi-dev:amd64 (1:14.0-55~exp2) ...
+Setting up llvm-14-tools (1:14.0.0-1ubuntu1.1) ...
+Setting up libz3-dev:amd64 (4.8.12-1) ...
+Setting up libc++-14-dev:amd64 (1:14.0.0-1ubuntu1.1) ...
+Setting up libxml2-dev:amd64 (2.9.13+dfsg-1ubuntu0.11) ...
+Setting up llvm-14-runtime (1:14.0.0-1ubuntu1.1) ...
+Setting up llvm-runtime:amd64 (1:14.0-55~exp2) ...
+Setting up libclang-cpp14 (1:14.0.0-1ubuntu1.1) ...
+Setting up libc++-dev:amd64 (1:14.0-55~exp2) ...
+Setting up llvm-14 (1:14.0.0-1ubuntu1.1) ...
+Setting up llvm (1:14.0-55~exp2) ...
+Setting up llvm-14-dev (1:14.0.0-1ubuntu1.1) ...
+Processing triggers for man-db (2.10.2-1) ...
+Processing triggers for install-info (6.8-4build1) ...
+Processing triggers for libc-bin (2.35-0ubuntu3.13) ...
+
+(aiment.env) (base) ubuntu22@simhadri:~/aimet_demo/v2.47.0.260601/qairt/2.47.0.260601/bin/x86_64-linux-clang$ ldconfig -p | grep libc++
+	libc++abi.so.1 (libc6,x86-64) => /lib/x86_64-linux-gnu/libc++abi.so.1
+	libc++abi.so (libc6,x86-64) => /lib/x86_64-linux-gnu/libc++abi.so
+	libc++.so.1 (libc6,x86-64) => /lib/x86_64-linux-gnu/libc++.so.1
+
+
+(aiment.env) (base) ubuntu22@simhadri:~/aimet_demo/v2.47.0.260601/qairt/2.47.0.260601/bin/x86_64-linux-clang$ snpe-onnx-to-dlc --help
+usage: snpe-onnx-to-dlc [--out_node OUT_NAMES] [--input_type INPUT_NAME INPUT_TYPE]
+                        [--input_dtype INPUT_NAME INPUT_DTYPE] [--input_encoding  ...]]
+                        [--input_layout INPUT_NAME INPUT_LAYOUT] [--custom_io CUSTOM_IO]
+                        [--preserve_io [PRESERVE_IO ...]]
+                        [--dump_qairt_io_config_yaml [DUMP_QAIRT_IO_CONFIG_YAML]]
+                        [--enable_framework_trace] [--dry_run [DRY_RUN]] [-d INPUT_NAME INPUT_DIM]
+                        [-n] [-b BATCH] [-s SYMBOL_NAME VALUE]
+                        [--dump_custom_io_config_template DUMP_CUSTOM_IO_CONFIG_TEMPLATE]
+                        [--quantization_overrides QUANTIZATION_OVERRIDES] [--keep_quant_nodes]
+                        [--disable_batchnorm_folding] [--expand_lstm_op_structure]
+                        [--expand_sparse_op_structure] [--keep_disconnected_nodes]
+                        [--preserve_onnx_output_order]
+                        [--apply_masked_softmax {compressed,uncompressed}]
+                        [--packed_masked_softmax_inputs PACKED_MASKED_SOFTMAX_INPUTS [PACKED_MASKED_SOFTMAX_INPUTS ...]]
+                        [--packed_max_seq PACKED_MAX_SEQ] --input_network INPUT_NETWORK
+                        [--debug [DEBUG]] [-o OUTPUT_PATH] [--copyright_file COPYRIGHT_FILE]
+                        [--float_bitwidth FLOAT_BITWIDTH] [--float_bw FLOAT_BW]
+                        [--float_bias_bitwidth FLOAT_BIAS_BITWIDTH] [--float_bias_bw FLOAT_BIAS_BW]
+                        [--model_version MODEL_VERSION]
+                        [--validation_target RUNTIME_TARGET PROCESSOR_TARGET] [--strict]
+                        [--udo_config_paths CUSTOM_OP_CONFIG_PATHS [CUSTOM_OP_CONFIG_PATHS ...]]
+                        [--op_package_lib OP_PACKAGE_LIB]
+                        [--converter_op_package_lib CONVERTER_OP_PACKAGE_LIB]
+                        [-p PACKAGE_NAME | --op_package_config CUSTOM_OP_CONFIG_PATHS [CUSTOM_OP_CONFIG_PATHS ...]]
+                        [-h]
+
+Script to convert ONNX model into DLC
+
+required arguments:
+  --input_network INPUT_NETWORK, -i INPUT_NETWORK
+                        Path to the source framework model.
+
+optional arguments:
+  --out_node OUT_NAMES, --out_name OUT_NAMES
+                        Name of the graph's output Tensor Names. Multiple output names should be
+                        provided separately like:
+                            --out_name out_1 --out_name out_2
+  --input_type INPUT_NAME INPUT_TYPE, -t INPUT_NAME INPUT_TYPE
+                        Type of data expected by each input op/layer. Type for each input is
+                        |default| if not specified. For example: "data" image.Note that the quotes
+                        should always be included in order to handle special characters, spaces,etc.
+                        For multiple inputs specify multiple --input_type on the command line.
+                        Eg:
+                           --input_type "data1" image --input_type "data2" opaque
+                        These options get used by DSP runtime and following descriptions state how
+                        input will be handled for each option.
+                        Image:
+                        Input is float between 0-255 and the input's mean is 0.0f and the input's
+                        max is 255.0f. We will cast the float to uint8ts and pass the uint8ts to the
+                        DSP.
+                        Default:
+                        Pass the input as floats to the dsp directly and the DSP will quantize it.
+                        Opaque:
+                        Assumes input is float because the consumer layer(i.e next layer) requires
+                        it as float, therefore it won't be quantized.
+                        Choices supported:
+                           image
+                           default
+                           opaque
+  --input_dtype INPUT_NAME INPUT_DTYPE
+                        The names and datatype of the network input layers specified in the format
+                        [input_name datatype], for example:
+                            'data' 'float32'
+                        Default is float32 if not specified
+                        Note that the quotes should always be included in order to handlespecial
+                        characters, spaces, etc.
+                        For multiple inputs specify multiple --input_dtype on the command line like:
+                            --input_dtype 'data1' 'float32' --input_dtype 'data2' 'float32'
+  --input_encoding  ...], -e  ...]
+                        Usage:     --input_encoding "INPUT_NAME" INPUT_ENCODING_IN
+                        [INPUT_ENCODING_OUT]
+                        Input encoding of the network inputs. Default is bgr.
+                        e.g.
+                           --input_encoding "data" rgba
+                        Quotes must wrap the input node name to handle special characters,
+                        spaces, etc. To specify encodings for multiple inputs, invoke
+                        --input_encoding for each one.
+                        e.g.
+                            --input_encoding "data1" rgba --input_encoding "data2" other
+                        Optionally, an output encoding may be specified for an input node by
+                        providing a second encoding. The default output encoding is bgr.
+                        e.g.
+                            --input_encoding "data3" rgba rgb
+                        Input encoding types:
+                             image color encodings: bgr,rgb, nv21, nv12, ...
+                            time_series: for inputs of rnn models;
+                            other: not available above or is unknown.
+                        Supported encodings:
+                           bgr
+                           rgb
+                           rgba
+                           argb32
+                           nv21
+                           nv12
+                           time_series
+                           other
+  --input_layout INPUT_NAME INPUT_LAYOUT, -l INPUT_NAME INPUT_LAYOUT
+                        Layout of each input tensor. If not specified, it will use the default
+                        based on the Source Framework, shape of input and input encoding.
+                        Accepted values are-
+                            NCDHW, NDHWC, NCHW, NHWC, HWIO, OIHW, NFC, NCF, NTF, TNF, NF, NC, F,
+                        NONTRIVIAL
+                        N = Batch, C = Channels, D = Depth, H = Height, W = Width, F = Feature, T =
+                        Time
+                        NDHWC/NCDHW used for 5d inputs
+                        NHWC/NCHW used for 4d image-like inputs
+                        NFC/NCF used for inputs to Conv1D or other 1D ops
+                        NTF/TNF used for inputs with time steps like the ones used for LSTM op
+                        NF used for 2D inputs, like the inputs to Dense/FullyConnected layers
+                        NC used for 2D inputs with 1 for batch and other for Channels (rarely used)
+                        F used for 1D inputs, e.g. Bias tensor
+                        NONTRIVIAL for everything elseFor multiple inputs specify multiple
+                        --input_layout on the command line.
+                        Eg:
+                            --input_layout "data1" NCHW --input_layout "data2" NCHW
+  --custom_io CUSTOM_IO
+                        Use this option to specify a yaml file for custom IO.
+  --preserve_io [PRESERVE_IO ...]
+                        Use this option to preserve IO layout and datatype. The different ways of
+                        using this option are as follows:
+                            --preserve_io layout <space separated list of names of inputs and
+                        outputs of the graph>
+                            --preserve_io datatype <space separated list of names of inputs and
+                        outputs of the graph>
+                        In this case, user should also specify the string - layout or datatype in
+                        the command to indicate that converter needs to
+                        preserve the layout or datatype. e.g.
+                           --preserve_io layout input1 input2 output1
+                           --preserve_io datatype input1 input2 output1
+                        Optionally, the user may choose to preserve the layout and/or datatype for
+                        all the inputs and outputs of the graph.
+                        This can be done in the following two ways:
+                            --preserve_io layout
+                            --preserve_io datatype
+                        Additionally, the user may choose to preserve both layout and datatypes for
+                        all IO tensors by just passing the option as follows:
+                            --preserve_io
+                        Note: Only one of the above usages are allowed at a time.
+                        Note: --custom_io gets higher precedence than --preserve_io.
+  --dump_qairt_io_config_yaml [DUMP_QAIRT_IO_CONFIG_YAML]
+                        Use this option to dump a yaml file which contains the equivalent I/O
+                        configurations of QAIRT Converter along with the QAIRT Converter Command and
+                        can be passed to QAIRT Converter using the option --io_config.
+  --enable_framework_trace
+                        Use this option to enable converter to trace the op/tensor change
+                        information.
+                        Currently framework op trace is supported only for ONNX converter.
+  --dry_run [DRY_RUN]   Evaluates the model without actually converting any ops, and returns
+                        unsupported ops/attributes as well as unused inputs and/or outputs if any.
+                        Leave empty or specify "info" to see dry run as a table, or specify "debug"
+                        to show more detailed messages only"
+  -d INPUT_NAME INPUT_DIM, --input_dim INPUT_NAME INPUT_DIM
+                        The name and dimension of all the input buffers to the network specified in
+                        the format [input_name comma-separated-dimensions],
+                        for example: 'data' 1,224,224,3.
+                        Note that the quotes should always be included in order to handle special
+                        characters, spaces, etc.
+                        NOTE: This feature works only with Onnx 1.6.0 and above
+  -n, --no_simplification
+                        Do not attempt to simplify the model automatically. This may prevent some
+                        models from properly converting
+                        when sequences of unsupported static operations are present.
+  -b BATCH, --batch BATCH
+                        The batch dimension override. This will take the first dimension of all
+                        inputs and treat it as a batch dim, overriding it with the value provided
+                        here. For example:
+                        --batch 6
+                        will result in a shape change from [1,3,224,224] to [6,3,224,224].
+                        If there are inputs without batch dim this should not be used and each input
+                        should be overridden independently using -d option for input dimension
+                        overrides.
+  -s SYMBOL_NAME VALUE, --define_symbol SYMBOL_NAME VALUE
+                        This option allows overriding specific input dimension symbols. For instance
+                        you might see input shapes specified with variables such as :
+                        data: [1,3,height,width]
+                        To override these simply pass the option as:
+                        --define_symbol height 224 --define_symbol width 448
+                        which results in dimensions that look like:
+                        data: [1,3,224,448]
+  --dump_custom_io_config_template DUMP_CUSTOM_IO_CONFIG_TEMPLATE
+                        Dumps the yaml template for Custom I/O configuration. This file canbe edited
+                        as per the custom requirements and passed using the option --custom_ioUse
+                        this option to specify a yaml file to which the custom IO config template is
+                        dumped.
+  --disable_batchnorm_folding
+  --expand_lstm_op_structure
+                        Enables optimization that breaks the LSTM op to equivalent math ops
+  --expand_sparse_op_structure
+                        Expand sparse op structure, such as ElementwiseNeuron, ElementwiseSum.
+  --keep_disconnected_nodes
+                        Disable Optimization that removes Ops not connected to the main graph.
+                        This optimization uses output names provided over commandline OR
+                        inputs/outputs extracted from the Source model to determine the main graph
+  --preserve_onnx_output_order
+                        Preserve the ONNX output order in the converted graph. Note: This may
+                        slightly impact performance.
+  --debug [DEBUG]       Run the converter in debug mode.
+  -o OUTPUT_PATH, --output_path OUTPUT_PATH
+                        Path where the converted Output model should be saved.If not specified, the
+                        converter model will be written to a file with same name as the input model
+  --copyright_file COPYRIGHT_FILE
+                        Path to copyright file. If provided, the content of the file will be added
+                        to the output model.
+  --float_bitwidth FLOAT_BITWIDTH
+                        Use the --float_bitwidth option to convert the graph to the specified float
+                        bitwidth, either 32 (default), 16, or bf16.
+  --float_bw FLOAT_BW   Note: --float_bw is deprecated, use --float_bitwidth.
+  --float_bias_bitwidth FLOAT_BIAS_BITWIDTH
+                        Use the --float_bias_bitwidth option to select the bitwidth to use for float
+                        bias tensor
+  --float_bias_bw FLOAT_BIAS_BW
+                        Note: --float_bias_bw is deprecated, use --float_bias_bitwidth.
+  --model_version MODEL_VERSION
+                        User-defined ASCII string to identify the model, only first 64 bytes will be
+                        stored
+  --validation_target RUNTIME_TARGET PROCESSOR_TARGET
+                        Note: This option is deprecated.
+                        A combination of processor and runtime target against which model will be
+                        validated.
+                        Choices for RUNTIME_TARGET:
+                           {cpu, gpu, dsp}.
+                        Choices for PROCESSOR_TARGET:
+                           {snapdragon_801, snapdragon_820, snapdragon_835}.
+                        If not specified, will validate model against {snapdragon_820,
+                        snapdragon_835} across all runtime targets.
+  --strict              Note: This option is deprecated.
+                        If specified, will validate in strict mode whereby model will not be
+                        produced if it violates constraints of the specified validation target. If
+                        not specified, will validate model in permissive mode against the specified
+                        validation target.
+  --udo_config_paths CUSTOM_OP_CONFIG_PATHS [CUSTOM_OP_CONFIG_PATHS ...], -udo CUSTOM_OP_CONFIG_PATHS [CUSTOM_OP_CONFIG_PATHS ...]
+                        Path to the UDO configs (space separated, if multiple)
+  -h, --help            show this help message and exit
+
+Custom Op Package Options:
+  --op_package_lib OP_PACKAGE_LIB, -opl OP_PACKAGE_LIB
+                        Use this argument to pass an op package library for quantization. Must be in
+                        the form <op_package_lib_path:interfaceProviderName> and be separated by a
+                        comma for multiple package libs
+  --converter_op_package_lib CONVERTER_OP_PACKAGE_LIB, -cpl CONVERTER_OP_PACKAGE_LIB
+                        Absolute path to converter op package library compiled by the OpPackage
+                        generator. Must be separated by a comma for multiple package libraries.
+                        Note: Order of converter op package libraries must follow the order of xmls.
+                        Ex1: --converter_op_package_lib absolute_path_to/libExample.so
+                        Ex2: -cpl absolute_path_to/libExample1.so,absolute_path_to/libExample2.so
+  -p PACKAGE_NAME, --package_name PACKAGE_NAME
+                        A global package name to be used for each node in the Model.cpp file.
+                        Defaults to Qnn header defined package name
+  --op_package_config CUSTOM_OP_CONFIG_PATHS [CUSTOM_OP_CONFIG_PATHS ...], -opc CUSTOM_OP_CONFIG_PATHS [CUSTOM_OP_CONFIG_PATHS ...]
+                        Path to a Qnn Op Package XML configuration file that contains user defined
+                        custom operations.
+
+Quantizer Options:
+  --quantization_overrides QUANTIZATION_OVERRIDES
+                        Use this option to specify a json file with parameters to use for
+                        quantization. These will override any quantization data carried from
+                        conversion (eg TF fake quantization) or calculated during the normal
+                        quantization process. Format defined as per AIMET specification.
+  --keep_quant_nodes    Use this option to keep activation quantization nodes in the graph rather
+                        than stripping them.
+
+Masked Softmax Optimization Options:
+  --apply_masked_softmax {compressed,uncompressed}
+                        This flag enables the pass that creates a MaskedSoftmax Op and
+                        rewrites the graph to include this Op. MaskedSoftmax Op may not
+                        be supported by all the QNN backends. Please check the
+                        supplemental backend XML for the targeted backend.
+                        This argument takes a string parameter input that selects
+                        the mode of MaskedSoftmax Op.
+                        'compressed' value rewrites the graph with the compressed version of
+                        MaskedSoftmax Op.
+                        'uncompressed' value rewrites the graph with the uncompressed version of
+                        MaskedSoftmax Op.
+  --packed_masked_softmax_inputs PACKED_MASKED_SOFTMAX_INPUTS [PACKED_MASKED_SOFTMAX_INPUTS ...]
+                        Mention the input ids tensor name which will be packed in the single
+                        inference.
+                        This is applicable only for Compressed MaskedSoftmax Op.
+                        This will create a new input to the graph named 'position_ids'
+                        with same shape as the provided input name in this flag.
+                        During runtime, this input shall be provided with the token
+                        locations for individual sequences so that the same will be
+                        internally passed to positional embedding layer.
+                        E.g. If 2 sequences of length 20 and 30 are packed together
+                        in single batch of 64 tokens then this new input 'position_ids' should have
+                        value [0, 1, ..., 19, 0, 1, ..., 29, 0, 0, 0, ..., 0]
+                        Usage: --packed_masked_softmax input_ids
+                        Packed model will enable the user to pack multiple sequences into
+                        single batch of inference.
+  --packed_max_seq PACKED_MAX_SEQ
+                        Number of sequences packed in the single input ids and
+                        single attention mask inputs. Applicable only for
+                        Compressed MaskedSoftmax Op.
+
+Note: Only one of: {'package_name', 'op_package_config'} can be specified Note: Only one of:
+{'package_name', 'op_package_config'} can be specified
+
+
+(aiment.env) (base) ubuntu22@simhadri:~/aimet_demo/v2.47.0.260601/qairt/2.47.0.260601/bin/x86_64-linux-clang$ snpe-onnx-to-dlc \
+  --input_network ~/aimet_demo/mobilenet_aimet.onnx \
+  --output_path ~/aimet_demo/mobilenet.dlc
+2026-06-14 03:39:21,558 - 278 - INFO - Input shape info 
+2026-06-14 03:39:22,609 - 283 - WARNING - Symbolic shape inference Failed. Exception: Onnxruntime package not found in current environment. Symbolic Shape Inference will be skipped.. Running normal shape inference.
+2026-06-14 03:39:23,210 - 283 - WARNING - Onnx model simplification failed due to: No module named 'onnxsim'
+2026-06-14 03:39:23,211 - 283 - WARNING - Simplified model validation failed
+2026-06-14 03:39:23,756 - 283 - WARNING - Onnx model simplification failed due to: No module named 'onnxsim'
+2026-06-14 03:39:23,756 - 283 - WARNING - Simplified model validation failed
+2026-06-14 03:39:23,899 - 283 - WARNING - WARNING_OP_VERSION_NOT_SUPPORTED: Operation Clip Not Supported. Expected operator version: [1, 6, 11, 12], instead got version: [13]
+2026-06-14 03:39:23,911 - 283 - WARNING - WARNING_OP_VERSION_NOT_SUPPORTED: Operation Clip Not Supported. Expected operator version: [1, 6, 11, 12], instead got version: [13]
+2026-06-14 03:39:23,925 - 283 - WARNING - WARNING_OP_VERSION_NOT_SUPPORTED: Operation Clip Not Supported. Expected operator version: [1, 6, 11, 12], instead got version: [13]
+2026-06-14 03:39:23,932 - 283 - WARNING - WARNING_OP_VERSION_NOT_SUPPORTED: Operation Clip Not Supported. Expected operator version: [1, 6, 11, 12], instead got version: [13]
+2026-06-14 03:39:23,940 - 283 - WARNING - WARNING_OP_VERSION_NOT_SUPPORTED: Operation Clip Not Supported. Expected operator version: [1, 6, 11, 12], instead got version: [13]
+2026-06-14 03:39:23,944 - 283 - WARNING - WARNING_OP_VERSION_NOT_SUPPORTED: Operation Clip Not Supported. Expected operator version: [1, 6, 11, 12], instead got version: [13]
+2026-06-14 03:39:23,952 - 283 - WARNING - WARNING_OP_VERSION_NOT_SUPPORTED: Operation Clip Not Supported. Expected operator version: [1, 6, 11, 12], instead got version: [13]
+2026-06-14 03:39:23,956 - 283 - WARNING - WARNING_OP_VERSION_NOT_SUPPORTED: Operation Clip Not Supported. Expected operator version: [1, 6, 11, 12], instead got version: [13]
+2026-06-14 03:39:23,960 - 283 - WARNING - WARNING_OP_VERSION_NOT_SUPPORTED: Operation Clip Not Supported. Expected operator version: [1, 6, 11, 12], instead got version: [13]
+2026-06-14 03:39:23,963 - 283 - WARNING - WARNING_OP_VERSION_NOT_SUPPORTED: Operation Clip Not Supported. Expected operator version: [1, 6, 11, 12], instead got version: [13]
+2026-06-14 03:39:23,971 - 283 - WARNING - WARNING_OP_VERSION_NOT_SUPPORTED: Operation Clip Not Supported. Expected operator version: [1, 6, 11, 12], instead got version: [13]
+2026-06-14 03:39:23,974 - 283 - WARNING - WARNING_OP_VERSION_NOT_SUPPORTED: Operation Clip Not Supported. Expected operator version: [1, 6, 11, 12], instead got version: [13]
+2026-06-14 03:39:23,980 - 283 - WARNING - WARNING_OP_VERSION_NOT_SUPPORTED: Operation Clip Not Supported. Expected operator version: [1, 6, 11, 12], instead got version: [13]
+2026-06-14 03:39:23,983 - 283 - WARNING - WARNING_OP_VERSION_NOT_SUPPORTED: Operation Clip Not Supported. Expected operator version: [1, 6, 11, 12], instead got version: [13]
+2026-06-14 03:39:23,988 - 283 - WARNING - WARNING_OP_VERSION_NOT_SUPPORTED: Operation Clip Not Supported. Expected operator version: [1, 6, 11, 12], instead got version: [13]
+2026-06-14 03:39:23,991 - 283 - WARNING - WARNING_OP_VERSION_NOT_SUPPORTED: Operation Clip Not Supported. Expected operator version: [1, 6, 11, 12], instead got version: [13]
+2026-06-14 03:39:23,998 - 283 - WARNING - WARNING_OP_VERSION_NOT_SUPPORTED: Operation Clip Not Supported. Expected operator version: [1, 6, 11, 12], instead got version: [13]
+2026-06-14 03:39:24,001 - 283 - WARNING - WARNING_OP_VERSION_NOT_SUPPORTED: Operation Clip Not Supported. Expected operator version: [1, 6, 11, 12], instead got version: [13]
+2026-06-14 03:39:24,008 - 283 - WARNING - WARNING_OP_VERSION_NOT_SUPPORTED: Operation Clip Not Supported. Expected operator version: [1, 6, 11, 12], instead got version: [13]
+2026-06-14 03:39:24,011 - 283 - WARNING - WARNING_OP_VERSION_NOT_SUPPORTED: Operation Clip Not Supported. Expected operator version: [1, 6, 11, 12], instead got version: [13]
+2026-06-14 03:39:24,018 - 283 - WARNING - WARNING_OP_VERSION_NOT_SUPPORTED: Operation Clip Not Supported. Expected operator version: [1, 6, 11, 12], instead got version: [13]
+2026-06-14 03:39:24,021 - 283 - WARNING - WARNING_OP_VERSION_NOT_SUPPORTED: Operation Clip Not Supported. Expected operator version: [1, 6, 11, 12], instead got version: [13]
+2026-06-14 03:39:24,026 - 283 - WARNING - WARNING_OP_VERSION_NOT_SUPPORTED: Operation Clip Not Supported. Expected operator version: [1, 6, 11, 12], instead got version: [13]
+2026-06-14 03:39:24,029 - 283 - WARNING - WARNING_OP_VERSION_NOT_SUPPORTED: Operation Clip Not Supported. Expected operator version: [1, 6, 11, 12], instead got version: [13]
+2026-06-14 03:39:24,037 - 283 - WARNING - WARNING_OP_VERSION_NOT_SUPPORTED: Operation Clip Not Supported. Expected operator version: [1, 6, 11, 12], instead got version: [13]
+2026-06-14 03:39:24,040 - 283 - WARNING - WARNING_OP_VERSION_NOT_SUPPORTED: Operation Clip Not Supported. Expected operator version: [1, 6, 11, 12], instead got version: [13]
+2026-06-14 03:39:24,047 - 283 - WARNING - WARNING_OP_VERSION_NOT_SUPPORTED: Operation Clip Not Supported. Expected operator version: [1, 6, 11, 12], instead got version: [13]
+2026-06-14 03:39:24,050 - 283 - WARNING - WARNING_OP_VERSION_NOT_SUPPORTED: Operation Clip Not Supported. Expected operator version: [1, 6, 11, 12], instead got version: [13]
+2026-06-14 03:39:24,055 - 283 - WARNING - WARNING_OP_VERSION_NOT_SUPPORTED: Operation Clip Not Supported. Expected operator version: [1, 6, 11, 12], instead got version: [13]
+2026-06-14 03:39:24,058 - 283 - WARNING - WARNING_OP_VERSION_NOT_SUPPORTED: Operation Clip Not Supported. Expected operator version: [1, 6, 11, 12], instead got version: [13]
+2026-06-14 03:39:24,066 - 283 - WARNING - WARNING_OP_VERSION_NOT_SUPPORTED: Operation Clip Not Supported. Expected operator version: [1, 6, 11, 12], instead got version: [13]
+2026-06-14 03:39:24,070 - 283 - WARNING - WARNING_OP_VERSION_NOT_SUPPORTED: Operation Clip Not Supported. Expected operator version: [1, 6, 11, 12], instead got version: [13]
+2026-06-14 03:39:24,077 - 283 - WARNING - WARNING_OP_VERSION_NOT_SUPPORTED: Operation Clip Not Supported. Expected operator version: [1, 6, 11, 12], instead got version: [13]
+2026-06-14 03:39:24,080 - 283 - WARNING - WARNING_OP_VERSION_NOT_SUPPORTED: Operation Clip Not Supported. Expected operator version: [1, 6, 11, 12], instead got version: [13]
+2026-06-14 03:39:24,086 - 283 - WARNING - WARNING_OP_VERSION_NOT_SUPPORTED: Operation Clip Not Supported. Expected operator version: [1, 6, 11, 12], instead got version: [13]
+2026-06-14 03:39:24,103 - 283 - WARNING - GEMM operation is not supported in the general case, attempting to interpret as FC
+2026-06-14 03:39:24,882 - 278 - INFO - INFO_INITIALIZATION_SUCCESS: 
+reEvalMacsParams: Re-evaluated graph statistics after IrOptimizer optimization passes:
+reEvalMacsParams: Total MACs: 307096448
+reEvalMacsParams: Total Params Count: 3487816
+2026-06-14 03:39:25,099 - 278 - INFO - INFO_CONVERSION_SUCCESS: Conversion completed successfully
+2026-06-14 03:39:25,100 - 278 - INFO - INFO_WRITE_SUCCESS: 
+(aiment.env) (base) ubuntu22@simhadri:~/aimet_demo/v2.47.0.260601/qairt/2.47.0.260601/bin/x86_64-linux-clang$ 
+
+(aiment.env) (base) ubuntu22@simhadri:~/aimet_demo/v2.47.0.260601/qairt/2.47.0.260601/bin/x86_64-linux-clang$ cd ~/aimet_demo
+(aiment.env) (base) ubuntu22@simhadri:~/aimet_demo$ snpe-onnx-to-dlc \
+  --input_network mobilenet_aimet.onnx \
+  --output_path mobilenet.dlc
+2026-06-14 03:40:28,640 - 278 - INFO - Input shape info 
+2026-06-14 03:40:29,114 - 283 - WARNING - Symbolic shape inference Failed. Exception: Onnxruntime package not found in current environment. Symbolic Shape Inference will be skipped.. Running normal shape inference.
+2026-06-14 03:40:29,624 - 283 - WARNING - Onnx model simplification failed due to: No module named 'onnxsim'
+2026-06-14 03:40:29,624 - 283 - WARNING - Simplified model validation failed
+2026-06-14 03:40:30,104 - 283 - WARNING - Onnx model simplification failed due to: No module named 'onnxsim'
+2026-06-14 03:40:30,104 - 283 - WARNING - Simplified model validation failed
+2026-06-14 03:40:30,172 - 283 - WARNING - WARNING_OP_VERSION_NOT_SUPPORTED: Operation Clip Not Supported. Expected operator version: [1, 6, 11, 12], instead got version: [13]
+2026-06-14 03:40:30,175 - 283 - WARNING - WARNING_OP_VERSION_NOT_SUPPORTED: Operation Clip Not Supported. Expected operator version: [1, 6, 11, 12], instead got version: [13]
+2026-06-14 03:40:30,180 - 283 - WARNING - WARNING_OP_VERSION_NOT_SUPPORTED: Operation Clip Not Supported. Expected operator version: [1, 6, 11, 12], instead got version: [13]
+2026-06-14 03:40:30,183 - 283 - WARNING - WARNING_OP_VERSION_NOT_SUPPORTED: Operation Clip Not Supported. Expected operator version: [1, 6, 11, 12], instead got version: [13]
+2026-06-14 03:40:30,187 - 283 - WARNING - WARNING_OP_VERSION_NOT_SUPPORTED: Operation Clip Not Supported. Expected operator version: [1, 6, 11, 12], instead got version: [13]
+2026-06-14 03:40:30,191 - 283 - WARNING - WARNING_OP_VERSION_NOT_SUPPORTED: Operation Clip Not Supported. Expected operator version: [1, 6, 11, 12], instead got version: [13]
+2026-06-14 03:40:30,197 - 283 - WARNING - WARNING_OP_VERSION_NOT_SUPPORTED: Operation Clip Not Supported. Expected operator version: [1, 6, 11, 12], instead got version: [13]
+2026-06-14 03:40:30,200 - 283 - WARNING - WARNING_OP_VERSION_NOT_SUPPORTED: Operation Clip Not Supported. Expected operator version: [1, 6, 11, 12], instead got version: [13]
+2026-06-14 03:40:30,205 - 283 - WARNING - WARNING_OP_VERSION_NOT_SUPPORTED: Operation Clip Not Supported. Expected operator version: [1, 6, 11, 12], instead got version: [13]
+2026-06-14 03:40:30,208 - 283 - WARNING - WARNING_OP_VERSION_NOT_SUPPORTED: Operation Clip Not Supported. Expected operator version: [1, 6, 11, 12], instead got version: [13]
+2026-06-14 03:40:30,215 - 283 - WARNING - WARNING_OP_VERSION_NOT_SUPPORTED: Operation Clip Not Supported. Expected operator version: [1, 6, 11, 12], instead got version: [13]
+2026-06-14 03:40:30,219 - 283 - WARNING - WARNING_OP_VERSION_NOT_SUPPORTED: Operation Clip Not Supported. Expected operator version: [1, 6, 11, 12], instead got version: [13]
+2026-06-14 03:40:30,225 - 283 - WARNING - WARNING_OP_VERSION_NOT_SUPPORTED: Operation Clip Not Supported. Expected operator version: [1, 6, 11, 12], instead got version: [13]
+2026-06-14 03:40:30,228 - 283 - WARNING - WARNING_OP_VERSION_NOT_SUPPORTED: Operation Clip Not Supported. Expected operator version: [1, 6, 11, 12], instead got version: [13]
+2026-06-14 03:40:30,233 - 283 - WARNING - WARNING_OP_VERSION_NOT_SUPPORTED: Operation Clip Not Supported. Expected operator version: [1, 6, 11, 12], instead got version: [13]
+2026-06-14 03:40:30,236 - 283 - WARNING - WARNING_OP_VERSION_NOT_SUPPORTED: Operation Clip Not Supported. Expected operator version: [1, 6, 11, 12], instead got version: [13]
+2026-06-14 03:40:30,243 - 283 - WARNING - WARNING_OP_VERSION_NOT_SUPPORTED: Operation Clip Not Supported. Expected operator version: [1, 6, 11, 12], instead got version: [13]
+2026-06-14 03:40:30,246 - 283 - WARNING - WARNING_OP_VERSION_NOT_SUPPORTED: Operation Clip Not Supported. Expected operator version: [1, 6, 11, 12], instead got version: [13]
+2026-06-14 03:40:30,253 - 283 - WARNING - WARNING_OP_VERSION_NOT_SUPPORTED: Operation Clip Not Supported. Expected operator version: [1, 6, 11, 12], instead got version: [13]
+2026-06-14 03:40:30,256 - 283 - WARNING - WARNING_OP_VERSION_NOT_SUPPORTED: Operation Clip Not Supported. Expected operator version: [1, 6, 11, 12], instead got version: [13]
+2026-06-14 03:40:30,263 - 283 - WARNING - WARNING_OP_VERSION_NOT_SUPPORTED: Operation Clip Not Supported. Expected operator version: [1, 6, 11, 12], instead got version: [13]
+2026-06-14 03:40:30,266 - 283 - WARNING - WARNING_OP_VERSION_NOT_SUPPORTED: Operation Clip Not Supported. Expected operator version: [1, 6, 11, 12], instead got version: [13]
+2026-06-14 03:40:30,270 - 283 - WARNING - WARNING_OP_VERSION_NOT_SUPPORTED: Operation Clip Not Supported. Expected operator version: [1, 6, 11, 12], instead got version: [13]
+2026-06-14 03:40:30,274 - 283 - WARNING - WARNING_OP_VERSION_NOT_SUPPORTED: Operation Clip Not Supported. Expected operator version: [1, 6, 11, 12], instead got version: [13]
+2026-06-14 03:40:30,281 - 283 - WARNING - WARNING_OP_VERSION_NOT_SUPPORTED: Operation Clip Not Supported. Expected operator version: [1, 6, 11, 12], instead got version: [13]
+2026-06-14 03:40:30,284 - 283 - WARNING - WARNING_OP_VERSION_NOT_SUPPORTED: Operation Clip Not Supported. Expected operator version: [1, 6, 11, 12], instead got version: [13]
+2026-06-14 03:40:30,291 - 283 - WARNING - WARNING_OP_VERSION_NOT_SUPPORTED: Operation Clip Not Supported. Expected operator version: [1, 6, 11, 12], instead got version: [13]
+2026-06-14 03:40:30,294 - 283 - WARNING - WARNING_OP_VERSION_NOT_SUPPORTED: Operation Clip Not Supported. Expected operator version: [1, 6, 11, 12], instead got version: [13]
+2026-06-14 03:40:30,299 - 283 - WARNING - WARNING_OP_VERSION_NOT_SUPPORTED: Operation Clip Not Supported. Expected operator version: [1, 6, 11, 12], instead got version: [13]
+2026-06-14 03:40:30,303 - 283 - WARNING - WARNING_OP_VERSION_NOT_SUPPORTED: Operation Clip Not Supported. Expected operator version: [1, 6, 11, 12], instead got version: [13]
+2026-06-14 03:40:30,310 - 283 - WARNING - WARNING_OP_VERSION_NOT_SUPPORTED: Operation Clip Not Supported. Expected operator version: [1, 6, 11, 12], instead got version: [13]
+2026-06-14 03:40:30,314 - 283 - WARNING - WARNING_OP_VERSION_NOT_SUPPORTED: Operation Clip Not Supported. Expected operator version: [1, 6, 11, 12], instead got version: [13]
+2026-06-14 03:40:30,321 - 283 - WARNING - WARNING_OP_VERSION_NOT_SUPPORTED: Operation Clip Not Supported. Expected operator version: [1, 6, 11, 12], instead got version: [13]
+2026-06-14 03:40:30,324 - 283 - WARNING - WARNING_OP_VERSION_NOT_SUPPORTED: Operation Clip Not Supported. Expected operator version: [1, 6, 11, 12], instead got version: [13]
+2026-06-14 03:40:30,330 - 283 - WARNING - WARNING_OP_VERSION_NOT_SUPPORTED: Operation Clip Not Supported. Expected operator version: [1, 6, 11, 12], instead got version: [13]
+2026-06-14 03:40:30,342 - 283 - WARNING - GEMM operation is not supported in the general case, attempting to interpret as FC
+2026-06-14 03:40:30,963 - 278 - INFO - INFO_INITIALIZATION_SUCCESS: 
+reEvalMacsParams: Re-evaluated graph statistics after IrOptimizer optimization passes:
+reEvalMacsParams: Total MACs: 307096448
+reEvalMacsParams: Total Params Count: 3487816
+2026-06-14 03:40:31,052 - 278 - INFO - INFO_CONVERSION_SUCCESS: Conversion completed successfully
+2026-06-14 03:40:31,055 - 278 - INFO - INFO_WRITE_SUCCESS: 
+(aiment.env) (base) ubuntu22@simhadri:~/aimet_demo$ 
+
+(aiment.env) (base) ubuntu22@simhadri:~/aimet_demo$ pip install onnxsim
+Collecting onnxsim
+  Downloading onnxsim-0.6.5-cp310-cp310-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (2.9 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.9/2.9 MB 8.9 MB/s eta 0:00:00
+Collecting rich
+  Using cached rich-15.0.0-py3-none-any.whl (310 kB)
+Requirement already satisfied: onnx in ./aiment.env/lib/python3.10/site-packages (from onnxsim) (1.21.0)
+Requirement already satisfied: numpy>=1.23.2 in ./aiment.env/lib/python3.10/site-packages (from onnx->onnxsim) (2.2.6)
+Requirement already satisfied: protobuf>=4.25.1 in ./aiment.env/lib/python3.10/site-packages (from onnx->onnxsim) (7.35.1)
+Requirement already satisfied: ml_dtypes>=0.5.0 in ./aiment.env/lib/python3.10/site-packages (from onnx->onnxsim) (0.5.4)
+Requirement already satisfied: typing_extensions>=4.7.1 in ./aiment.env/lib/python3.10/site-packages (from onnx->onnxsim) (4.15.0)
+Requirement already satisfied: markdown-it-py>=2.2.0 in ./aiment.env/lib/python3.10/site-packages (from rich->onnxsim) (4.2.0)
+Collecting pygments<3.0.0,>=2.13.0
+  Using cached pygments-2.20.0-py3-none-any.whl (1.2 MB)
+Requirement already satisfied: mdurl~=0.1 in ./aiment.env/lib/python3.10/site-packages (from markdown-it-py>=2.2.0->rich->onnxsim) (0.1.2)
+Installing collected packages: pygments, rich, onnxsim
+Successfully installed onnxsim-0.6.5 pygments-2.20.0 rich-15.0.0
+
+(aiment.env) (base) ubuntu22@simhadri:~/aimet_demo$ pip install onnxruntime
+Collecting onnxruntime
+  Downloading onnxruntime-1.23.2-cp310-cp310-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (17.4 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 17.4/17.4 MB 1.7 MB/s eta 0:00:00
+Requirement already satisfied: numpy>=1.21.6 in ./aiment.env/lib/python3.10/site-packages (from onnxruntime) (2.2.6)
+Requirement already satisfied: packaging in ./aiment.env/lib/python3.10/site-packages (from onnxruntime) (26.2)
+Requirement already satisfied: protobuf in ./aiment.env/lib/python3.10/site-packages (from onnxruntime) (7.35.1)
+Collecting flatbuffers
+  Downloading flatbuffers-25.12.19-py2.py3-none-any.whl (26 kB)
+Collecting coloredlogs
+  Using cached coloredlogs-15.0.1-py2.py3-none-any.whl (46 kB)
+Requirement already satisfied: sympy in ./aiment.env/lib/python3.10/site-packages (from onnxruntime) (1.14.0)
+Collecting humanfriendly>=9.1
+  Using cached humanfriendly-10.0-py2.py3-none-any.whl (86 kB)
+Requirement already satisfied: mpmath<1.4,>=1.1.0 in ./aiment.env/lib/python3.10/site-packages (from sympy->onnxruntime) (1.3.0)
+Installing collected packages: flatbuffers, humanfriendly, coloredlogs, onnxruntime
+Successfully installed coloredlogs-15.0.1 flatbuffers-25.12.19 humanfriendly-10.0 onnxruntime-1.23.2
+
+(aiment.env) (base) ubuntu22@simhadri:~/aimet_demo$ snpe-dlc-info --input_dlc mobilenet.dlc
+
+(aiment.env) (base) ubuntu22@simhadri:~/aimet_demo$ python3 - <<EOF
+import numpy as np
+
+data = np.random.rand(1,224,224,3).astype("float32")
+data.tofile("input.raw")
+
+print("input.raw created")
+EOF
+input.raw created
+
+(aiment.env) (base) ubuntu22@simhadri:~/aimet_demo$ nano input.txt 
+
+
+
+(aiment.env) (base) ubuntu22@simhadri:~/aimet_demo$ snpe-dlc-info -i mobilenet.dlc | grep -A 10 -i "input"
+Converter command: snpe-onnx-to-dlc; unroll_gru_time_steps=True; quantization_overrides=; prepare_inputs_as_params=False; perform_axes_to_spatial_first_order=True; unroll_lstm_time_steps=True; packed_max_seq=1; validation_target=[]; packed_masked_softmax_inputs=[]; optimization_pass_mode=ir_optimizer_mainline; op_package_lib=; no_simplification=False; multi_time_steps_gru=False; match_caffe_ssd_to_tf=True; preserve_onnx_output_order=False; perform_layout_transformation=False; keep_quant_nodes=False; input_dtype=[]; keep_disconnected_nodes=False; ir_optimizer_config=; input_encoding=[]; handle_gather_negative_indices=True; copyright_file=None; force_prune_cast_ops=False; use_convert_quantization_nodes=False; package_name=None; defer_loading=False; dry_run=None; input_type=[]; float_bitwidth=32; out_names=['output']; float_bw=32; model_version=None; float_bias_bitwidth=0; expand_sparse_op_structure=False; input_layout=[]; expand_gru_op_structure=True; enable_match_gathernd=False; expand_lstm_op_structure=False; dump_pass_trace_info=False; apply_masked_softmax=uncompressed; dump_ir=; enable_match_topk=False; dump_qairt_io_config_yaml=; preserve_io=[]; multi_time_steps_lstm=False; debug=-1; custom_io=; dump_optimization_pass_mode_config=False; enable_framework_trace=False; disable_defer_loading=False; enable_strict_validation=False; disable_batchnorm_folding=False; float_bias_bw=0; keep_int64_inputs=False; use_quantize_v2=False; batch=None; custom_op_config_paths=None; preprocess_roi_pool_inputs=True; optimization_pass_mode_config=; dump_value_info=False; dump_custom_io_config_template=; dumpIR=False; align_matmul_ranks=True; extract_color_transform=True; inject_cast_for_gather=True; squash_box_decoder=True; define_symbol=None; adjust_nms_features_dims=True; converter_op_package_lib=; input_dim=None; dump_ir_optimizer_config_template=False; dump_inferred_model=False
+
+Quantizer command: N/A
+
+DLC created with converter version: 2.47.0.260601114230
+=========================================================================================================================================================================================================================================================================================================================
+Info of graph: mobilenet
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+| Id | Name          | Type              | Inputs                                                                                                  | Outputs                                                                                 | Out Dims     | Runtimes | Parameters                                     |
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+| 0  | node_Conv_809 | Conv2d            | input (data type: Float_32; tensor dimension: [1,224,224,3]; tensor type: APP_WRITE) [NW Input]         | getitem (data type: Float_32; tensor dimension: [1,112,112,32]; tensor type: NATIVE)    | 1x112x112x32 | A D G C  | bias_op_name: features.0.0.weight_bias         |
+|    |               |                   | features.0.0.weight (data type: Float_32; tensor dimension: [3,3,3,32]; tensor type: STATIC)            |                                                                                         |              |          | dilation: [1, 1]                               |
+|    |               |                   | features.0.0.weight_bias (data type: Float_32; tensor dimension: [32]; tensor type: STATIC)             |                                                                                         |              |          | group: 1                                       |
+|    |               |                   |                                                                                                         |                                                                                         |              |          | packageName: qti.aisw                          |
+|    |               |                   |                                                                                                         |                                                                                         |              |          | pad_amount: [[1, 1], [1, 1]]                   |
+|    |               |                   |                                                                                                         |                                                                                         |              |          | padding_size_strategy: 5                       |
+|    |               |                   |                                                                                                         |                                                                                         |              |          | reuse_sparse_indices: False                    |
+|    |               |                   |                                                                                                         |                                                                                         |              |          | stride: [2, 2]                                 |
+|    |               |                   |                                                                                                         |                                                                                         |              |          | param count: 896 (0.0262%)                     |
+|    |               |                   |                                                                                                         |                                                                                         |              |          | MACs per inference: 10M (3.87%)                |
+| 1  | n4            | ElementWiseNeuron | getitem (data type: Float_32; tensor dimension: [1,112,112,32]; tensor type: NATIVE)                    | hardtanh (data type: Float_32; tensor dimension: [1,112,112,32]; tensor type: NATIVE)   | 1x112x112x32 | A D G C  | max_value: 6                                   |
+--
+| Input Name  | Dimensions   | Type      | Encoding Info                     |
+------------------------------------------------------------------------------
+| input       | 1,224,224,3  | Float_32  | No encoding info for this tensor  |
+------------------------------------------------------------------------------
+------------------------------------------------------------------------------
+| Output Name  | Dimensions  | Type      | Encoding Info                     |
+------------------------------------------------------------------------------
+| output       | 1,1000      | Float_32  | No encoding info for this tensor  |
+------------------------------------------------------------------------------
+Total parameters: 3416456 (13 MB assuming single precision float. This does not represent the actual memory requirement for the model. It provides a rough estimate of the contribution from the parameters 4xNo of Params in bytes)
+Total MACs per inference: 280M (100%)
+Ops used by Graph: Conv2d, DepthWiseConv2d, ElementWiseNeuron, Eltwise_Binary, FullyConnected, Reduce, Transpose
+Est. Steady-State Memory Needed to Run: 32.1 MiB
+(aiment.env) (base) ubuntu22@simhadri:~/aimet_demo$ ls -lh input.raw
+-rw-rw-r-- 1 ubuntu22 ubuntu22 588K Jun 14 03:59 input.raw
+
+(aiment.env) (base) ubuntu22@simhadri:~/aimet_demo$ echo "input:=input.raw" > input.txt
+(aiment.env) (base) ubuntu22@simhadri:~/aimet_demo$ cat input.txt
+input:=input.raw
+
+(aiment.env) (base) ubuntu22@simhadri:~/aimet_demo$ snpe-net-run \
+  --container mobilenet.dlc \
+  --input_list input.txt
+Logging level is : SNPE_LOG_LEVEL_ERROR
+-------------------------------------------------------------------------------
+Model String: N/A
+SNPE v2.47.0.260601114230
+-------------------------------------------------------------------------------
+
+Processing graph : mobilenet
+Processing DNN input(s):
+input.raw
+Successfully executed graph mobilenet
+
+(aiment.env) (base) ubuntu22@simhadri:~/aimet_demo$ snpe-dlc-info -i mobilenet.dlc
+
+(aiment.env) (base) ubuntu22@simhadri:~/aimet_demo$ python3 -c "
+import numpy as np
+x=np.fromfile('input.raw',dtype=np.float32)
+print(x.shape)
+print(x[:10])
+"
+(150528,)
+[0.8168573  0.10974202 0.9443104  0.31927124 0.4977955  0.13587567
+ 0.74103826 0.41636622 0.5918795  0.30463642]
+(aiment.env) (base) ubuntu22@simhadri:~/aimet_demo$ find output -type f
+output/Result_0/output.raw
+output/mobilenet_adaround.encodings
+output/mobilenet_quant.encodings
+output/SNPEDiag_1.log
+output/mobilenet_quant_torch.encodings
+output/temp_onnx_model_with_all_markers.onnx
+output/mobilenet_quant.pth
+output/mobilenet_quant.onnx
+output/SNPEDiag_0.log
+(aiment.env) (base) ubuntu22@simhadri:~/aimet_demo$ ls -R output
+output:
+mobilenet_adaround.encodings  mobilenet_quant.onnx  mobilenet_quant_torch.encodings  SNPEDiag_0.log  SNPEDiag.log
+mobilenet_quant.encodings     mobilenet_quant.pth   Result_0                         SNPEDiag_1.log  temp_onnx_model_with_all_markers.onnx
+
+output/Result_0:
+output.raw
+
+(aiment.env) (base) ubuntu22@simhadri:~/aimet_demo$ ls -lh output/Result_0/output.raw
+-rw-rw-r-- 1 ubuntu22 ubuntu22 4.0K Jun 15 01:42 output/Result_0/output.raw
+(aiment.env) (base) ubuntu22@simhadri:~/aimet_demo$ nano read_output.py
+(aiment.env) (base) ubuntu22@simhadri:~/aimet_demo$ python read_output.py
+Shape: (1000,)
+
+Top 5 Predictions
+Class 892: 3.163036
+Class 844: 2.714625
+Class 701: 2.466062
+Class 845: 2.370461
+Class 21: 2.249283
+(aiment.env) (base) ubuntu22@simhadri:~/aimet_demo$ python -c "
+import numpy as np
+x=np.fromfile('output/Result_0/output.raw',dtype=np.float32)
+print('Shape:',x.shape)
+print('Min:',x.min())
+print('Max:',x.max())
+print('Mean:',x.mean())
+"
+Shape: (1000,)
+Min: -1.4983643
+Max: 3.163036
+Mean: -0.0031620713
+(aiment.env) (base) ubuntu22@simhadri:~/aimet_demo$ 
+
+
+
+
+

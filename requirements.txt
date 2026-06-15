@@ -1,0 +1,40 @@
+# ===========================================
+# AIMET + SNPE MobileNetV2 Deployment
+# ===========================================
+# Install with: pip install -r requirements.txt
+# Compatible with: Python 3.10 on Ubuntu 22.04
+# ===========================================
+
+# ── Deep Learning ──
+torch==2.12.0
+torchvision==0.27.0
+
+# ── Qualcomm AIMET ──
+aimet-torch==2.32.1
+
+# ── ONNX Export & Runtime ──
+onnx==1.21.0
+onnxruntime>=1.15.0
+onnxscript==0.7.0
+
+# ── Scientific Computing ──
+numpy==2.2.6
+scipy==1.15.3
+
+# ── Data & Utilities ──
+pandas==2.3.3
+PyYAML==6.0.3
+tqdm==4.68.2
+packaging==26.2
+psutil==7.2.2
+
+# ── Visualization / AIMET Support ──
+matplotlib==3.10.9
+tensorboard==2.20.0
+bokeh==3.6.3
+
+# ── Model Utilities ──
+scikit-learn==1.7.2
+safetensors==0.8.0
+protobuf==7.35.1
+Pillow==12.2.0

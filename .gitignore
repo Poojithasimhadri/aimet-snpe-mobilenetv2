@@ -1,0 +1,23 @@
+# Virtual Environment
+aiment.env/
+
+# Python
+__pycache__/
+*.pyc
+
+# AIMET Outputs
+output/
+*.pth
+*.encodings
+
+# ONNX
+*.onnx.data
+
+# SNPE
+*.dlc
+*.zip
+v2.47.0.260601/
+
+# Logs
+*.log
+*.raw
